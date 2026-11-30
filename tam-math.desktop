@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=tam-math
+GenericName=Calculator
+Comment=Simple, scientific and graphing calculator
+Exec=tam-math
+Icon=accessories-calculator
+Terminal=false
+Categories=Utility;Calculator;Education;Math;
+Keywords=calculator;math;graph;plot;scientific;

@@ -23,5 +23,8 @@ WHAT GOES HERE
 
 IN THIS REPOSITORY
 
-  tam-idol has no program. This folder exists to hold the standard
-  README-playpen text.
+  tour.sh          opens tam-math in each mode with sample formulas:
+                   sh playpen/tour.sh [simple | scientific | 2d | 3d |
+                   1d], using build/tam-math or the installed one
+  formulas.txt     formulas to paste into graph mode, one per line,
+                   grouped by what they show

@@ -38,7 +38,11 @@ KEEPING PLANS CURRENT
 
 IN THIS REPOSITORY
 
-  PH01 / P01-standard.md                 Initial standard and rollout
-  PH02 / P02-sandbox-and-keybindings.md  Sandbox and shared bindings
-  PH03 / P03-roadmap-standard.md         Standard roadmap structure
-  PH04 / P04-phase-identifiers.md        Separate phase and plan IDs
+  PH01 / P01-repository-and-survey.md   Repository and survey
+  PH02 / P02-engine.md                  The engine
+  PH03 / P03-simple-mode.md             Simple mode
+  PH04 / P04-scientific-mode.md         Scientific mode
+  PH05 / P05-graphing-1d-2d.md          Graphing in 1D and 2D
+  PH06 / P06-graphing-3d.md             Graphing in 3D
+  PH07 / P07-bignum-engine.md           Our own bignum engine
+  PH08 / P08-later-ideas.md             Sliders, units, other ideas

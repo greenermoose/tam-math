@@ -80,9 +80,9 @@ BUGS IN OTHER PROJECTS
 
 IN THIS REPOSITORY
 
-  Core features: the standard's documents and tools/idol-check. A bug
-  here is a rule that contradicts another, or idol-check passing a
-  repository that is missing part of the standard.
+  Core features: calculating correctly in every mode; the keypad and the
+  standard keys; drawing every kind of formula; turning, panning and
+  zooming the graph with the mouse; the tape surviving a restart.
 
   Index: no bugs recorded yet. Add one line per bug: its file name and
   title. Read the record for its status; the index does not repeat it.

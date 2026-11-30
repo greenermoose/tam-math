@@ -3,39 +3,39 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2026-11-30, first session (session cut short by a usage limit)
+Updated: 2026-11-30, with W1
 
 STATE
 
-  0.1.0 on dev, work in progress. Done: the standard files, the
-  calculator survey (ideas/, start with synthesis.md), and the engine
-  (src/engine/, include/tmath.h): parser, long double evaluation,
-  functions, variables, user functions and formatting. Its tests pass
-  (make build/test-engine; 153 checks). tam-atom 0.4.13 and 0.4.14 add
-  what the window needs: canvas wheel, every mouse button, typed
-  characters, cursors, atom_entry_insert and atom_entry_selection_get.
-  Started but not compiled: src/ui/ui.h (the plan for every UI
-  module), keys.c (action map) and history.c.
+  0.1.0 on dev, not pushed (no remote yet). PH01 to PH06 implemented in
+  W1: simple, scientific and graph modes (1D, 2D, 3D), the survey in
+  ideas/, the engine with -e. make test, make sanitize and make
+  headless pass. Installed with make install PREFIX=$HOME/.local.
+  Needs tam-atom 0.4.14 (tam-atom W25).
 
 NEXT
 
-  1. Write src/ui: app.c, simple.c, scientific.c, palette.c, graph.c,
-     formula.c, plot.c, view2d.c, plot1d.c, plot2d.c, plot3d.c,
-     mathdisplay.c, and src/main.c (-e EXPR, --simple, --scientific,
-     --graph, --screenshot, --version). The Makefile already lists
-     them. Design: the approved plan in this session's W1 notes and
-     ideas/synthesis.md.
-  2. tests/test_ui.c (offscreen renders, keypad with Num Lock on and
-     off), tests/cli.sh, tam-math.desktop.
-  3. README, ROADMAP.md, plans/P01-P08, arch/, keys/keybindings.md,
-     every README-<folder> IN THIS REPOSITORY section, then
-     tam-idol/tools/idol-check must pass.
+  1. Fix what Fred finds when he tries it; record each as a B record.
+  2. P08: sliders for free parameters in graph mode are the survey's
+     strongest "consider" (ideas/desmos.md); ask Fred before starting.
+  3. P07: our own bignum engine, when Fred asks for it.
+  4. Small things seen in W1: the keys guide's first column is wider
+     than it needs (atom table column widths); the 3D y axis label can
+     hide behind the box edge.
 
 WAITING FOR FRED
 
-  Nothing until the window builds.
+  Try 0.1.0 on tam-pane: keypad with Num Lock on and off; 3D turn,
+  pan and zoom with the mouse and wheel; Ctrl+C and Ctrl+V with other
+  apps. Decide on a GitHub remote, a Tamlinux candidate, and whether
+  XF86Calculator should open tam-math instead of qalculate-gtk.
 
 WATCH OUT
 
-  make (the full build) fails until the UI files exist; build the
-  engine test alone with make build/test-engine.
+  - The Makefile prefers ../tam-atom/build/libatom.a over ~/.local;
+    rebuild tam-atom after pulling it.
+  - Change src/ui/keys.c and keys/keybindings.md together.
+  - Graph mode has its own tm_ctx, rebuilt on every edit; call
+    plot3d_forget whenever formulas change or the mesh cache goes stale.
+  - tests/test_ui.c drives tam-atom's test hooks (atom__test_*); a
+    tam-atom change to them breaks the build here.

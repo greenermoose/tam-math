@@ -110,6 +110,7 @@ struct palette;
 struct palette *palette_build(struct app *a, atom_widget *parent);
 void palette_free(struct palette *p);
 void palette_open(struct palette *p, bool history_only);
+void palette_move(struct palette *p, int delta);
 
 struct app {
 	atom_widget *win;
@@ -127,6 +128,7 @@ struct app {
 	struct graph *graph;
 	struct palette *palette;
 	bool overlay;          /* guidance or palette is showing */
+	bool palette_shown;
 	char version[32];
 };
 

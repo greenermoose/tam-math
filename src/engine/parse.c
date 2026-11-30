@@ -181,7 +181,8 @@ static struct tm_node *parse_call(struct parser *p, const char *name, size_t pos
 	if (c == NULL)
 		return NULL;
 	c->name = tam_arena_strdup(p->arena, name);
-	memcpy(c->args, args, n * sizeof *args);
+	if (n > 0)
+		memcpy(c->args, args, n * sizeof *args);
 	return c;
 }
 

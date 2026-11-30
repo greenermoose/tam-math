@@ -8,6 +8,7 @@ VERSION := $(shell cat VERSION)
 # otherwise the development install in ~/.local.
 LIBTAM_DIR ?= ../libtam
 ATOM_DIR ?= ../tam-atom
+PANE_DIR ?= ../tam-pane
 LIBTAM_PREFIX ?= $(HOME)/.local
 ATOM_PREFIX ?= $(HOME)/.local
 LIBTAM_LIB ?= $(or $(wildcard $(LIBTAM_PREFIX)/lib/libtam.a),$(LIBTAM_DIR)/build/libtam.a)
@@ -46,8 +47,13 @@ $(BUILD)/test-ui: tests/test_ui.c $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_L
 
 test: $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
 	$(BUILD)/test-engine
-	$(BUILD)/test-ui $(BUILD)
+	@mkdir -p $(BUILD)/renders
+	$(BUILD)/test-ui $(BUILD)/renders
 	sh tests/cli.sh $(BUILD)/tam-math $(VERSION)
+
+# A real window on a headless tam-pane; skipped without a tam-pane build.
+headless: $(BUILD)/tam-math
+	sh tests/headless.sh $(BUILD)/tam-math $(PANE_DIR)/build/tam-pane
 
 sanitize:
 	$(MAKE) BUILD=build/sanitize \
@@ -64,6 +70,6 @@ uninstall:
 clean:
 	rm -rf build
 
-.PHONY: all test sanitize install uninstall clean
+.PHONY: all test headless sanitize install uninstall clean
 
 -include $(ENGINE_OBJ:.o=.d) $(UI_OBJ:.o=.d) $(BUILD)/main.d

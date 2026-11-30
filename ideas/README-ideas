@@ -51,11 +51,13 @@ HOW DEEP THESE NOTES GO
 
 IN THIS REPOSITORY
 
-  The projects here are conventions for laying out and running a
-  software project, not programs:
+  The survey made on Fred's request on 2026-11-30. Start with
+  synthesis.md, which gathers the verdicts by mode.
 
-    gnu-standards.md                   GNU's README, NEWS and COPYING
-    architecture-decision-records.md   numbered decision records
-    keep-a-changelog.md                a hand-written change log
+    From source (clones in sources):
+      qalculate.md, gnome-calculator.md, galculator.md, kcalc.md,
+      speedcrunch.md, kmplot.md, kalgebra.md, numworks.md
+    From documentation (starter notes):
+      desmos.md, geogebra.md, ti-84-plus-ce.md, hp-prime.md
 
-  All three are starter notes. sources lists no clones.
+  No code is taken from any of them; UPSTREAM.md lists nothing.

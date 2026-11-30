@@ -1,0 +1,57 @@
+W1 THE CALCULATOR: SURVEY, ENGINE AND THREE MODES
+
+Date: 2026-11-30
+AI harness: Claude Code 2.1.332
+AI model: claude-opus-5-5
+
+GUIDANCE
+
+  Fred: "Create a new graphical program, tam-math, and a repo at
+  ~/Code/tamlinux/tam-math/ for a calculator with simple, scientific,
+  and graphing modes. Create repo folders following the 1.5.1 tam-idol
+  standard. Do a survey of calculator apps, including graphing
+  calculators, and save the results of your research and evaluation in
+  the tam-math/ideas/ folder. Make sure the simple mode is super simple,
+  the scientific mode is complete but still very easy to use, and the
+  graphing mode allows the input and display of formulas and graphical
+  results in one and two dimensions, plus a two-dimensional
+  representation of three dimensions. In three dimensions, you must be
+  able to rotate, pan, and zoom in and out using a mouse with a scroll
+  wheel. This should have no dependencies other than libtam and
+  tam-atom. It should run under tam-pane. For ideas, be sure to evaluate
+  qalculate, GNOME calculator, galculator, kcalc, and speedcrunch. Also
+  make sure tam-math respects our keybinding standard and allows use of
+  keypad numbers."
+  Asked about precision, Fred chose long double first. Asked about
+  scope, Fred chose all three modes in this session.
+
+DONE
+
+  - Repository from tam-idol 1.5.1; idol-check passes.
+  - Survey: 12 ideas files and synthesis.md (ideas/). Nine projects
+    from shallow source clones listed in ideas/sources.
+  - tam-atom 0.4.13 and 0.4.14 (tam-atom W25): canvas wheel, right and
+    middle buttons, typed characters, pointer shapes;
+    atom_entry_insert and atom_entry_selection_get.
+  - Engine (src/engine/): parser, long double evaluation, 60+
+    functions, variables, user functions, formatting; tam-math -e.
+  - Simple, scientific (tape, live preview, labelled keys, palette,
+    guide) and graph modes (1D, 2D, 3D with mouse turn, pan, zoom).
+  - Checked: make test (engine 153, window 535, cli 11 checks), make
+    sanitize clean, make headless maps all three modes on a headless
+    tam-pane and exits cleanly. Screenshots of every mode looked at.
+
+FAILED
+
+  - The first session stopped at a usage limit after the engine; this
+    record covers both parts.
+  - make sanitize found memcpy with a null pointer for calls with no
+    arguments (rand()); fixed in parse.c before the first full commit.
+  - The font has no ∛ glyph; keys and the formula display use ³√.
+
+HANDOFF
+
+  - Fred tries tam-math on tam-pane: the keypad with Num Lock on and
+    off, 3D mouse turn, pan and zoom, copy and paste with other apps.
+  - Not done: recording tam-math in a Tamlinux candidate, the
+    XF86Calculator binding, a GitHub remote. Each waits for Fred.

@@ -29,6 +29,7 @@ KEEPING IT TRUE
 
 IN THIS REPOSITORY
 
-  principles.md   why the standard is the way it is
-  layout.md       the standard set, with the reason for each entry;
-                  tools/idol-check checks a repository against it
+  overview.md       the two layers, every module, how a key travels
+  engine.md         grammar, numbers, errors, formatting
+  rendering.md      choosing the view; the 1D, 2D and 3D renderers
+  dependencies.md   libtam, tam-atom, libm and libc, and why

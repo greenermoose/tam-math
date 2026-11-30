@@ -1,0 +1,120 @@
+TAM-MATH - A CALCULATOR FOR TAMLINUX
+
+tam-math is a calculator with three modes, all in one window:
+
+  Simple       one line, one answer, twenty keys. Nothing else.
+  Scientific   type a whole expression; the answer shows as you type.
+               Results go on a paper tape you can click to recall.
+               Labelled keys for every group of functions, each key
+               doing one thing, each inverse beside its function.
+  Graph        a list of formulas beside the graph. The view follows
+               what you type: a number line (1D), the plane (2D), or a
+               3D view you turn, pan and zoom with the mouse.
+
+It is written in C17 and needs only libtam and tam-atom (with the C
+library and libm under them). It runs as an ordinary window under
+tam-pane, and follows the Tamlinux keybinding standard. Keypad digits
+and operators type whether Num Lock is on or off.
+
+Numbers are long double: about 18 significant digits are kept and 15
+are shown. Our own arbitrary-precision engine is a later phase
+(plans/P07-bignum-engine.md).
+
+Follows the tam-idol 1.5.1 standard.
+
+
+BUILD AND TRY
+
+  Needs a C17 compiler, Make, libtam 0.20.7 or later and tam-atom
+  0.4.14 or later. The Makefile uses the sibling checkouts ../libtam
+  and ../tam-atom when they are built, otherwise the development
+  installs in ~/.local.
+
+    make
+    make test          engine, window and command-line tests
+    make sanitize      the same under ASan and UBSan
+    make headless      real windows on a headless tam-pane
+    build/tam-math
+    build/tam-math --simple
+    build/tam-math --graph --formula 'z = sin(x) cos(y)'
+    build/tam-math -e '2+3*4' 'a = 3' 'a^2'
+
+  make install and make uninstall use PREFIX (default $HOME/.local)
+  and install a desktop entry. DESTDIR lets a packager stage the files.
+  make clean removes build/.
+
+
+WHAT YOU CAN TYPE
+
+  2 + 3 × 4      operators in their usual order; * and / work too
+  2pi, 3(x+1)    products without a sign
+  sin 30°        degrees anywhere; RAD, DEG or GRAD for bare angles
+  √2, ∛8, 5!     roots and factorials; also sqrt(2), cbrt(8)
+  200 + 10%      220, as on a desk calculator
+  0xff, 0b101    other bases; hex(255) shows a result in hex
+  a = 3          a variable; f(x) = x^2 + 1 defines a function
+  ans            the last answer; a line starting + × ÷ ^ uses it
+
+  In graph mode the formula decides what is drawn:
+
+  3, 2pi                a mark on the number line
+  x^2 < 4, x^3 = 2x     intervals or solutions on the number line
+  y = sin x, x^2        curves; roots, extrema and crossings marked
+  x = y^2               a curve in y
+  r = 1 + cos θ         a polar curve
+  (cos t, sin 2t)       a parametric curve; (1, 2) is a point
+  x^2 + y^2 = 9         an implicit curve
+  y > x^3               a shaded region
+  z = x y, x^2 - y^2    surfaces
+  (cos t, sin t, t/4)   a 3D curve; (1, 2, 3) is a point
+  a = 2                 a value the other formulas can use
+
+
+KEYS AND MOUSE
+
+  Ctrl+G shows them all. The main ones:
+
+  Enter, keypad Enter   calculate
+  Escape                close a guide, otherwise clear the line
+  Ctrl+C                copy the selection, or the result
+  Ctrl+Z / Ctrl+Y       undo and redo in the line
+  Ctrl+E                every action and function by name
+  Ctrl+F                find an earlier calculation
+  Alt+1, Alt+2, Alt+3   simple, scientific, graph
+  Alt+A                 radians, degrees, grads
+  Ctrl+= Ctrl+- Ctrl+0  zoom the graph in, out, reset
+  Ctrl+S                save the history, or the graph as a PNG
+  Ctrl+Q                quit
+
+  2D: drag to pan, wheel to zoom around the pointer.
+  3D: drag to turn; right-drag, middle-drag or Shift+drag to pan;
+  wheel to zoom. Arrows do the same when the graph has focus.
+
+  keys/keybindings.md lists every binding and links to the standard.
+
+
+FILES IT KEEPS
+
+  ~/.local/state/tam-math/history   the scientific paper tape
+                                    ($XDG_STATE_HOME when set)
+  ~/tam-math-history.txt            written by Ctrl+S in scientific
+  ~/tam-math-graph-<time>.png       written by Ctrl+S in graph
+
+
+WHERE THINGS ARE
+
+  src/main.c          command line, -e, --screenshot, the window
+  src/engine/         parser, evaluator, functions, formatting; no
+                      toolkit code (include/tmath.h is its interface)
+  src/ui/             the window: app.c (tabs, keys, guide), keys.c
+                      (the action map), simple.c, scientific.c,
+                      palette.c, history.c, graph.c, formula.c,
+                      plot*.c, view2d.c, mathdisplay.c
+  tests/              test_engine.c, test_ui.c, cli.sh, headless.sh
+  keys/               this program's keys, linked to the standard
+  arch/               how it is built: overview, engine, rendering,
+                      dependencies
+  ideas/              the calculator survey; start with synthesis.md
+  plans/, ROADMAP.md  phases and milestones
+  playpen/            things to try by hand
+  work/               WHATNOW and the session records
