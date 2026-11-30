@@ -1,0 +1,13 @@
+# Reference clones of other projects, read by tools/pull-references.
+# One project per line:  name  url  local-path  branch  depth
+# depth: "full" for a normal clone, or a number for a shallow clone.
+# Lines starting with # are comments. Add a project by adding a line.
+libqalculate      https://github.com/Qalculate/libqalculate.git        ~/Code/libqalculate      master 1
+qalculate-gtk     https://github.com/Qalculate/qalculate-gtk.git       ~/Code/qalculate-gtk     master 1
+gnome-calculator  https://gitlab.gnome.org/GNOME/gnome-calculator.git  ~/Code/gnome-calculator  main   1
+galculator        https://github.com/galculator/galculator.git         ~/Code/galculator        master 1
+kcalc             https://invent.kde.org/utilities/kcalc.git           ~/Code/kcalc             master 1
+speedcrunch       https://github.com/heldercorreia/speedcrunch.git     ~/Code/speedcrunch       main 1
+kmplot            https://invent.kde.org/education/kmplot.git          ~/Code/kmplot            master 1
+kalgebra          https://invent.kde.org/education/kalgebra.git        ~/Code/kalgebra          master 1
+epsilon           https://github.com/numworks/epsilon.git              ~/Code/epsilon           master 1

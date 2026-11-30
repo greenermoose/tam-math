@@ -1,0 +1,41 @@
+WHATNOW
+
+What tam-math is doing now and what comes next. Read this first;
+revise it at the end of every session (work/README-work).
+
+Updated: 2026-11-30, first session (session cut short by a usage limit)
+
+STATE
+
+  0.1.0 on dev, work in progress. Done: the standard files, the
+  calculator survey (ideas/, start with synthesis.md), and the engine
+  (src/engine/, include/tmath.h): parser, long double evaluation,
+  functions, variables, user functions and formatting. Its tests pass
+  (make build/test-engine; 153 checks). tam-atom 0.4.13 and 0.4.14 add
+  what the window needs: canvas wheel, every mouse button, typed
+  characters, cursors, atom_entry_insert and atom_entry_selection_get.
+  Started but not compiled: src/ui/ui.h (the plan for every UI
+  module), keys.c (action map) and history.c.
+
+NEXT
+
+  1. Write src/ui: app.c, simple.c, scientific.c, palette.c, graph.c,
+     formula.c, plot.c, view2d.c, plot1d.c, plot2d.c, plot3d.c,
+     mathdisplay.c, and src/main.c (-e EXPR, --simple, --scientific,
+     --graph, --screenshot, --version). The Makefile already lists
+     them. Design: the approved plan in this session's W1 notes and
+     ideas/synthesis.md.
+  2. tests/test_ui.c (offscreen renders, keypad with Num Lock on and
+     off), tests/cli.sh, tam-math.desktop.
+  3. README, ROADMAP.md, plans/P01-P08, arch/, keys/keybindings.md,
+     every README-<folder> IN THIS REPOSITORY section, then
+     tam-idol/tools/idol-check must pass.
+
+WAITING FOR FRED
+
+  Nothing until the window builds.
+
+WATCH OUT
+
+  make (the full build) fails until the UI files exist; build the
+  engine test alone with make build/test-engine.
