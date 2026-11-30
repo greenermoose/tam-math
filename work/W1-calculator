@@ -53,5 +53,7 @@ HANDOFF
 
   - Fred tries tam-math on tam-pane: the keypad with Num Lock on and
     off, 3D mouse turn, pan and zoom, copy and paste with other apps.
-  - Not done: recording tam-math in a Tamlinux candidate, the
-    XF86Calculator binding, a GitHub remote. Each waits for Fred.
+  - Fred: "Looks good. I accept your work. Create the tam-math repo
+    on GitHub." Created public greenermoose/tam-math and pushed dev.
+  - Not done: recording tam-math in a Tamlinux candidate and the
+    XF86Calculator binding. Each waits for Fred.
