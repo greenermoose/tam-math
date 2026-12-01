@@ -340,6 +340,21 @@ static void test_graph(void)
 	CHECK(e != NULL && strcmp(atom_entry_text_get(e), "2") == 0);
 }
 
+static void test_guidance(void)
+{
+	app_run(&app, ACT_GUIDANCE);
+	CHECK(app.overlay && !app.palette_shown);
+	atom_win_render(win);
+	struct atom_rect r = atom_geometry(app.guidance);
+	CHECK(r.w > 500 && r.h > 200);
+	/* Scroll to the bottom so the wrapped footer note is visible. */
+	atom__test_pointer(win, r.x + r.w / 2.0, r.y + r.h / 2.0);
+	atom__test_axis(win, 0, 2000, 24000);
+	save("guidance-bottom");
+	app_overlay_close(&app);
+	CHECK(!app.overlay);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc > 1)
@@ -358,6 +373,7 @@ int main(int argc, char **argv)
 	test_simple();
 	test_scientific();
 	test_graph();
+	test_guidance();
 	app_free(&app);
 	atom_shutdown();
 	printf("test_ui: %d checks, %d failed\n", checks, failures);
