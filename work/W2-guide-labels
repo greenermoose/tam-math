@@ -1,0 +1,37 @@
+W2 GUIDE AND 3D-LABEL POLISH
+
+Date: 2026-12-01
+AI harness: Muse Code 1.4.25
+AI model: Muse Spark
+Continues: W1
+
+GUIDANCE
+
+  Fred approved the W2 plan: the next ungated slice after 0.1.1 is
+  WHATNOW's item 4 (guide column, 3D y label). P07 and P08 wait for
+  his word; the bugs index is empty.
+
+DONE
+
+  - Keys guide (Ctrl+G): reworded the two longest first-column rows
+    in src/ui/app.c ("Right-drag (3D)", "Arrows"), moving the detail
+    into the description; the column now fits "Ctrl+Z / Ctrl+Y".
+  - 3D graph: axis names and the range note moved from draw_box to a
+    new draw_box_labels in src/ui/plot3d.c, called at the end of
+    plot3d_draw so the mesh no longer paints over the y label.
+  - Bumped to 0.1.2; ROADMAP.md and work/WHATNOW updated with it.
+  - Checked: make test (engine 153, window 540, cli 11 checks), make
+    sanitize clean, make headless maps all three modes and exits
+    cleanly. Renders show the narrower guide and the visible y label.
+
+FAILED
+
+  - Nothing. In-sandbox make sanitize and make headless fail for
+    sandbox reasons (LSan under ptrace; no Wayland socket); both pass
+    outside the sandbox.
+
+HANDOFF
+
+  - Fred tries 0.1.2 on tam-pane (keypad, 3D mouse, copy and paste).
+  - Bugs he finds become B records; P08 sliders and P07 bignum each
+    wait for him to ask.

@@ -3,17 +3,19 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2026-11-30, with W1
+Updated: 2026-12-01, with W2
 
 STATE
 
-  0.1.0 on dev, pushed to github.com/greenermoose/tam-math (public,
-  default branch dev; created 2026-11-30 on Fred's request after he
-  accepted W1). PH01 to PH06 implemented in
+  0.1.2 on dev, pushed to github.com/greenermoose/tam-math (public,
+  default branch dev). PH01 to PH06 implemented in
   W1: simple, scientific and graph modes (1D, 2D, 3D), the survey in
-  ideas/, the engine with -e. make test, make sanitize and make
-  headless pass. Installed with make install PREFIX=$HOME/.local.
-  Needs tam-atom 0.4.14 (tam-atom W25).
+  ideas/, the engine with -e. 0.1.1 rebuilt against tam-atom 0.4.15.
+  W2 polished two W1 observations: the keys guide's first column is
+  narrower (long mouse rows reworded), and the 3D axis names and range
+  note draw after the mesh so the y label stays visible. make test,
+  make sanitize and make headless pass. Needs tam-atom 0.4.14 or later
+  (built here against the sibling checkout).
 
 NEXT
 
@@ -21,13 +23,10 @@ NEXT
   2. P08: sliders for free parameters in graph mode are the survey's
      strongest "consider" (ideas/desmos.md); ask Fred before starting.
   3. P07: our own bignum engine, when Fred asks for it.
-  4. Small things seen in W1: the keys guide's first column is wider
-     than it needs (atom table column widths); the 3D y axis label can
-     hide behind the box edge.
 
 WAITING FOR FRED
 
-  Try 0.1.0 on tam-pane: keypad with Num Lock on and off; 3D turn,
+  Try 0.1.2 on tam-pane: keypad with Num Lock on and off; 3D turn,
   pan and zoom with the mouse and wheel; Ctrl+C and Ctrl+V with other
   apps. Decide on a Tamlinux candidate, and whether XF86Calculator
   should open tam-math instead of qalculate-gtk.
@@ -41,3 +40,6 @@ WATCH OUT
     plot3d_forget whenever formulas change or the mesh cache goes stale.
   - tests/test_ui.c drives tam-atom's test hooks (atom__test_*); a
     tam-atom change to them breaks the build here.
+  - In-sandbox runs of make sanitize and make headless fail for
+    sandbox reasons (LSan refuses ptrace; no Wayland socket); run
+    them outside the sandbox.

@@ -208,8 +208,7 @@ static tm_num box_z(const struct view3d *v, const struct zrange *z, tm_num value
 }
 
 static void draw_box(struct atom_surface *s, struct atom_rect a,
-	const struct view3d *v, const struct plot_style *st,
-	const struct zrange *z)
+	const struct view3d *v, const struct plot_style *st)
 {
 	tm_num r = v->range;
 	float px[8], py[8];
@@ -243,7 +242,26 @@ static void draw_box(struct atom_surface *s, struct atom_rect a,
 		view3d_project(v, a.w, a.h, axes[i].x1, axes[i].y1, axes[i].z1, &x1, &y1, NULL);
 		float seg[4] = { a.x + x0, a.y + y0, a.x + x1, a.y + y1 };
 		atom_draw_polyline(s, seg, 2, 1.5f * st->unit / 120, st->axis);
-		plot_text(s, st, (int)(a.x + x1) + 4, (int)(a.y + y1), axes[i].name, st->fg);
+	}
+}
+
+/* Axis names and the range note, drawn after the surfaces, curves and
+ * points so a label is never hidden behind the mesh. */
+static void draw_box_labels(struct atom_surface *s, struct atom_rect a,
+	const struct view3d *v, const struct plot_style *st,
+	const struct zrange *z)
+{
+	tm_num r = v->range;
+	tm_num zf = v->cz - r;
+	struct { tm_num x, y, z; const char *name; } ends[3] = {
+		{ v->cx + r, v->cy, zf, "x" },
+		{ v->cx, v->cy + r, zf, "y" },
+		{ v->cx - r, v->cy - r, v->cz + r, "z" },
+	};
+	for (int i = 0; i < 3; i++) {
+		float x1, y1;
+		view3d_project(v, a.w, a.h, ends[i].x, ends[i].y, ends[i].z, &x1, &y1, NULL);
+		plot_text(s, st, (int)(a.x + x1) + 4, (int)(a.y + y1), ends[i].name, st->fg);
 	}
 	if (st->font != NULL) {
 		char lo[40], hi[40], xy0[40], xy1[40], buf[200];
@@ -402,7 +420,7 @@ void plot3d_draw(struct atom_surface *s, struct atom_rect a,
 		z.lo -= 1;
 		z.hi += 1;
 	}
-	draw_box(s, a, v, st, &z);
+	draw_box(s, a, v, st);
 	size_t k = 0;
 	for (size_t i = 0; i < n; i++) {
 		if (!fs[i].visible || fs[i].kind != F_3D_SURFACE)
@@ -428,4 +446,5 @@ void plot3d_draw(struct atom_surface *s, struct atom_rect a,
 				f->color);
 		}
 	}
+	draw_box_labels(s, a, v, st, &z);
 }

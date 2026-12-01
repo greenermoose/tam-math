@@ -444,9 +444,9 @@ static void build_guidance(struct app *a, atom_widget *parent)
 		{ "Tab", "Move between the line, the keys and the graph" },
 		{ "Drag (2D)", "Pan the graph" },
 		{ "Drag (3D)", "Rotate the view" },
-		{ "Right or middle drag, Shift+drag (3D)", "Pan the view" },
+		{ "Right-drag (3D)", "Pan the view (middle-drag and Shift+drag pan too)" },
 		{ "Wheel", "Zoom around the pointer" },
-		{ "Arrows (graph focused)", "Pan in 2D, rotate in 3D; Shift+arrows pan in 3D" },
+		{ "Arrows", "With the graph focused: pan in 2D, rotate in 3D; Shift+arrows pan in 3D" },
 	};
 	size_t rows = 0;
 	for (size_t i = 0; i < count; i++)
