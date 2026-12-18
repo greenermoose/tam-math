@@ -3,7 +3,7 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2026-12-18, with W3
+Updated: 2026-12-18, with W4
 
 STATE
 
@@ -30,8 +30,9 @@ WAITING FOR FRED
 
   Try 0.1.2 on tam-pane: keypad with Num Lock on and off; 3D turn,
   pan and zoom with the mouse and wheel; Ctrl+C and Ctrl+V with other
-  apps. Decide on a Tamlinux candidate, and whether XF86Calculator
-  should open tam-math instead of qalculate-gtk.
+  apps. Tamlinux 0.8.5 (Run) and 0.8.6 (Test) both include 0.1.2.
+  Decide whether XF86Calculator should open tam-math instead of
+  qalculate-gtk.
 
 WATCH OUT
 
