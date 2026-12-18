@@ -3,6 +3,13 @@ BINDIR ?= $(PREFIX)/bin
 APPDIR ?= $(PREFIX)/share/applications
 BUILD ?= build
 VERSION := $(shell cat VERSION)
+LUA ?= lua
+TIMING ?= 1
+export TIMING
+
+MAKE_TIMER  := $(if $(wildcard $(CURDIR)/tools/make-timer.lua),$(LUA) $(CURDIR)/tools/make-timer.lua,)
+RUN_SESSION  = $(if $(MAKE_TIMER),$(MAKE_TIMER) session,)
+RUN_STAGE    = $(if $(MAKE_TIMER),$(MAKE_TIMER) run,sh -c 'shift; exec "$$@"' _)
 
 # libtam and tam-atom: the sibling checkout's build when there is one,
 # otherwise the development install in ~/.local.
@@ -27,7 +34,11 @@ UI = app keys simple scientific graph formula plot view2d plot1d plot2d \
 ENGINE_OBJ = $(addprefix $(BUILD)/engine/,$(addsuffix .o,$(ENGINE)))
 UI_OBJ = $(addprefix $(BUILD)/ui/,$(addsuffix .o,$(UI)))
 
-all: $(BUILD)/tam-math
+all:
+	+@$(RUN_SESSION) "tam-math: all" $(MAKE) --no-print-directory _all
+
+_all:
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
 
 $(BUILD)/tam-math: $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_LIB)
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
@@ -45,31 +56,52 @@ $(BUILD)/test-engine: tests/test_engine.c $(ENGINE_OBJ) $(LIBTAM_LIB)
 $(BUILD)/test-ui: tests/test_ui.c $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
 
-test: $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
-	$(BUILD)/test-engine
+test:
+	+@$(RUN_SESSION) "tam-math: test" $(MAKE) --no-print-directory _test
+
+_test:
+	@$(RUN_STAGE) "Build tam-math and test binaries" $(MAKE) --no-print-directory $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
+	@$(RUN_STAGE) "Engine unit tests" $(BUILD)/test-engine
 	@mkdir -p $(BUILD)/renders
-	$(BUILD)/test-ui $(BUILD)/renders
-	sh tests/cli.sh $(BUILD)/tam-math $(VERSION)
+	@$(RUN_STAGE) "UI unit tests" $(BUILD)/test-ui $(BUILD)/renders
+	@$(RUN_STAGE) "CLI tests" sh tests/cli.sh $(BUILD)/tam-math $(VERSION)
 
 # A real window on a headless tam-pane; skipped without a tam-pane build.
-headless: $(BUILD)/tam-math
-	sh tests/headless.sh $(BUILD)/tam-math $(PANE_DIR)/build/tam-pane
+headless:
+	+@$(RUN_SESSION) "tam-math: headless" $(MAKE) --no-print-directory _headless
+
+_headless:
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
+	@$(RUN_STAGE) "Headless compositor check" sh tests/headless.sh $(BUILD)/tam-math $(PANE_DIR)/build/tam-pane
 
 sanitize:
-	$(MAKE) BUILD=build/sanitize \
-	  CFLAGS='-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' \
-	  LDFLAGS='-fsanitize=address,undefined' test
+	+@$(RUN_SESSION) "tam-math: sanitize" $(MAKE) --no-print-directory _sanitize
 
-install: $(BUILD)/tam-math
-	install -Dm755 $(BUILD)/tam-math $(DESTDIR)$(BINDIR)/tam-math
-	install -Dm644 tam-math.desktop $(DESTDIR)$(APPDIR)/tam-math.desktop
+_sanitize:
+	+@$(MAKE) --no-print-directory BUILD=build/sanitize \
+	  CFLAGS='-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' \
+	  LDFLAGS='-fsanitize=address,undefined' _test
+
+install:
+	+@$(RUN_SESSION) "tam-math: install" $(MAKE) --no-print-directory _install
+
+_install:
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
+	@$(RUN_STAGE) "Install tam-math" sh -c 'install -Dm755 "$$1" "$$2" && install -Dm644 "$$3" "$$4"' _ \
+	  "$(BUILD)/tam-math" "$(DESTDIR)$(BINDIR)/tam-math" tam-math.desktop "$(DESTDIR)$(APPDIR)/tam-math.desktop"
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/tam-math $(DESTDIR)$(APPDIR)/tam-math.desktop
+	+@$(RUN_SESSION) "tam-math: uninstall" $(MAKE) --no-print-directory _uninstall
+
+_uninstall:
+	@$(RUN_STAGE) "Uninstall tam-math" rm -f "$(DESTDIR)$(BINDIR)/tam-math" "$(DESTDIR)$(APPDIR)/tam-math.desktop"
 
 clean:
-	rm -rf build
+	+@$(RUN_SESSION) "tam-math: clean" $(MAKE) --no-print-directory _clean
 
-.PHONY: all test headless sanitize install uninstall clean
+_clean:
+	@$(RUN_STAGE) "Remove build output" rm -rf build
+
+.PHONY: all _all test _test headless _headless sanitize _sanitize install _install uninstall _uninstall clean _clean
 
 -include $(ENGINE_OBJ:.o=.d) $(UI_OBJ:.o=.d) $(BUILD)/main.d

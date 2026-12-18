@@ -1,0 +1,29 @@
+W3 TAM-IDOL 1.8.1 STANDARD
+
+Date: 2026-12-18
+AI harness: Antigravity 1.6.0
+AI model: Gemini 4 Neon
+Continues: W2
+
+GUIDANCE
+
+  Bring tam-math up to the tam-idol 1.8.1 standard on branch dev
+  without bumping program VERSION (0.1.2).
+
+DONE
+
+  - Copied tools/make-timer.lua from tam-idol (chmod +x) and wired
+    Makefile to the tam-idol 1.8.0 Make script standard (LUA ?= lua,
+    TIMING ?= 1, export TIMING, RUN_SESSION, RUN_STAGE with + on
+    session calls) covering all, test, headless, sanitize, install,
+    uninstall, and clean.
+  - Updated README and keys/README-keys to cite tam-idol 1.8.1.
+  - Updated work/WHATNOW.
+
+FAILED
+
+  - Nothing.
+
+HANDOFF
+
+  - Fred tries 0.1.2 on tam-pane as noted in work/WHATNOW.

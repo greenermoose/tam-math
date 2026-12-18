@@ -20,7 +20,7 @@ Numbers are long double: about 18 significant digits are kept and 15
 are shown. Our own arbitrary-precision engine is a later phase
 (plans/P07-bignum-engine.md).
 
-Follows the tam-idol 1.5.1 standard.
+Follows the tam-idol 1.8.1 standard.
 
 
 BUILD AND TRY

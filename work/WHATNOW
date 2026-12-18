@@ -3,12 +3,14 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2026-12-01, with W2
+Updated: 2026-12-18, with W3
 
 STATE
 
   0.1.2 on dev, pushed to github.com/greenermoose/tam-math (public,
-  default branch dev). PH01 to PH06 implemented in
+  default branch dev); follows tam-idol 1.8.1 (W3 adds
+  tools/make-timer.lua and Make script timing across all developer
+  targets; program VERSION stays 0.1.2). PH01 to PH06 implemented in
   W1: simple, scientific and graph modes (1D, 2D, 3D), the survey in
   ideas/, the engine with -e. 0.1.1 rebuilt against tam-atom 0.4.15.
   W2 polished two W1 observations: the keys guide's first column is
