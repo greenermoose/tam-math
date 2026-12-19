@@ -30,7 +30,7 @@ WAITING FOR FRED
 
   Try 0.1.2 on tam-pane: keypad with Num Lock on and off; 3D turn,
   pan and zoom with the mouse and wheel; Ctrl+C and Ctrl+V with other
-  apps. Tamlinux 0.8.5 (Run) and 0.8.6 (Test) both include 0.1.2.
+  apps. Tamlinux 0.8.7 (Run) includes 0.1.2.
   Decide whether XF86Calculator should open tam-math instead of
   qalculate-gtk.
 
