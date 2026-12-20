@@ -20,13 +20,15 @@ LIBTAM_PREFIX ?= $(HOME)/.local
 ATOM_PREFIX ?= $(HOME)/.local
 LIBTAM_LIB ?= $(or $(wildcard $(LIBTAM_PREFIX)/lib/libtam.a),$(LIBTAM_DIR)/build/libtam.a)
 ATOM_LIB ?= $(or $(wildcard $(ATOM_DIR)/build/libatom.a),$(ATOM_PREFIX)/lib/libatom.a)
+# Ta matches Compose sequences with libtam-keymap, beside libtam.a.
+LIBTAM_KEYMAP_LIB ?= $(dir $(LIBTAM_LIB))libtam-keymap.a
 LIBTAM_INCLUDE ?= $(if $(wildcard $(LIBTAM_PREFIX)/include/tam.h),$(LIBTAM_PREFIX)/include,$(LIBTAM_DIR)/include)
 ATOM_INCLUDE ?= $(if $(filter $(ATOM_DIR)/build/libatom.a,$(ATOM_LIB)),$(ATOM_DIR)/include -I$(ATOM_DIR)/build/include,$(ATOM_PREFIX)/include)
 
 CPPFLAGS += -D_XOPEN_SOURCE=700 -Iinclude -Isrc -I$(ATOM_INCLUDE) -I$(LIBTAM_INCLUDE)
 CFLAGS ?= -O2 -g
 override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wvla
-LDLIBS += $(ATOM_LIB) $(LIBTAM_LIB) -lm
+LDLIBS += $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB) -lm
 
 ENGINE = lex parse eval func vars format
 UI = app keys simple scientific graph formula plot view2d plot1d plot2d \
@@ -40,7 +42,7 @@ all:
 _all:
 	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
 
-$(BUILD)/tam-math: $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_LIB)
+$(BUILD)/tam-math: $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
 
 $(BUILD)/%.o: src/%.c
@@ -53,7 +55,7 @@ $(BUILD)/main.o: VERSION
 $(BUILD)/test-engine: tests/test_engine.c $(ENGINE_OBJ) $(LIBTAM_LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(ENGINE_OBJ) $(LIBTAM_LIB) -lm
 
-$(BUILD)/test-ui: tests/test_ui.c $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_LIB)
+$(BUILD)/test-ui: tests/test_ui.c $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
 
 test:
