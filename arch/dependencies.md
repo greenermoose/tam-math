@@ -2,7 +2,7 @@
 
 | Library | Used for | Version |
 |---|---|---|
-| libtam | arena allocation for parse trees, UTF-8 decoding | 0.20.7 or later |
+| libtam | arena allocation for parse trees, UTF-8 decoding | 0.31.1 or later (Ta needs `libtam-keymap.a`) |
 | tam-atom | window, widgets, canvas drawing, text, keys, clipboard | 0.4.14 or later |
 | libm | `long double` maths (`sinl`, `powl`, `tgammal`, ...) | the C library's |
 | libc | everything else | C17 |
