@@ -10,6 +10,10 @@ export TIMING
 MAKE_TIMER  := $(if $(wildcard $(CURDIR)/tools/make-timer.lua),$(LUA) $(CURDIR)/tools/make-timer.lua,)
 RUN_SESSION  = $(if $(MAKE_TIMER),$(MAKE_TIMER) session,)
 RUN_STAGE    = $(if $(MAKE_TIMER),$(MAKE_TIMER) run,sh -c 'shift; exec "$$@"' _)
+RUN_EACH     = $(if $(MAKE_TIMER),$(MAKE_TIMER) each,sh -c 'shift; for c; do sh -c "$$c" || exit 1; done' _)
+# Build stages use every CPU, or share the jobs of an outer "make -j".
+JOBS        ?= $(shell nproc)
+PAR          = $(if $(findstring jobserver,$(MAKEFLAGS)),,-j$(JOBS))
 
 # libtam and tam-atom: the sibling checkout's build when there is one,
 # otherwise the development install in ~/.local.
@@ -40,7 +44,7 @@ all:
 	+@$(RUN_SESSION) "tam-math: all" $(MAKE) --no-print-directory _all
 
 _all:
-	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math
 
 $(BUILD)/tam-math: $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
@@ -62,7 +66,7 @@ test:
 	+@$(RUN_SESSION) "tam-math: test" $(MAKE) --no-print-directory _test
 
 _test:
-	@$(RUN_STAGE) "Build tam-math and test binaries" $(MAKE) --no-print-directory $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
+	@$(RUN_STAGE) "Build tam-math and test binaries" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
 	@$(RUN_STAGE) "Engine unit tests" $(BUILD)/test-engine
 	@mkdir -p $(BUILD)/renders
 	@$(RUN_STAGE) "UI unit tests" $(BUILD)/test-ui $(BUILD)/renders
@@ -73,7 +77,7 @@ headless:
 	+@$(RUN_SESSION) "tam-math: headless" $(MAKE) --no-print-directory _headless
 
 _headless:
-	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math
 	@$(RUN_STAGE) "Headless compositor check" sh tests/headless.sh $(BUILD)/tam-math $(PANE_DIR)/build/tam-pane
 
 sanitize:
@@ -88,7 +92,7 @@ install:
 	+@$(RUN_SESSION) "tam-math: install" $(MAKE) --no-print-directory _install
 
 _install:
-	@$(RUN_STAGE) "Build tam-math" $(MAKE) --no-print-directory $(BUILD)/tam-math
+	@$(RUN_STAGE) "Build tam-math" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math
 	@$(RUN_STAGE) "Install tam-math" sh -c 'install -Dm755 "$$1" "$$2" && install -Dm644 "$$3" "$$4"' _ \
 	  "$(BUILD)/tam-math" "$(DESTDIR)$(BINDIR)/tam-math" tam-math.desktop "$(DESTDIR)$(APPDIR)/tam-math.desktop"
 
