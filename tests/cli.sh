@@ -40,5 +40,16 @@ if "$bin" --no-such-flag >/dev/null 2>&1; then
 	echo "FAIL: an unknown flag must exit non-zero"
 fi
 
+# With no mode flag the window opens in simple mode.
+shots=$(mktemp -d) || exit 1
+checks=$((checks + 1))
+if ! { "$bin" --screenshot "$shots/default.png" &&
+	"$bin" --screenshot "$shots/simple.png" --simple &&
+	cmp -s "$shots/default.png" "$shots/simple.png"; }; then
+	fails=$((fails + 1))
+	echo "FAIL: the window must open in simple mode"
+fi
+rm -rf "$shots"
+
 echo "cli.sh: $checks checks, $fails failed"
 [ "$fails" -eq 0 ]

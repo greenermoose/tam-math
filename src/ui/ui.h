@@ -122,6 +122,7 @@ struct app {
 	atom_widget *angle_button;
 	atom_widget *memory_label;
 	atom_widget *status;
+	atom_widget *close_button; /* the header's X */
 	atom_widget *guidance, *palette_page;
 	struct simple *simple;
 	struct scientific *scientific;

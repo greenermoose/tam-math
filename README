@@ -1,6 +1,8 @@
 TAM-MATH - A CALCULATOR FOR TAMLINUX
 
-tam-math is a calculator with three modes, all in one window:
+tam-math is a calculator with three modes, all in one window. It opens in
+simple mode. A header shows the version, with an X in the top right that
+closes the window.
 
   Simple       one line, one answer, twenty keys. Nothing else.
   Scientific   type a whole expression; the answer shows as you type.

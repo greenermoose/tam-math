@@ -1,7 +1,7 @@
 #!/bin/sh
 # tam-math on a real compositor without touching the desktop: tam-pane
 # runs on wlroots' headless backend with a private XDG_RUNTIME_DIR and
-# starts each mode, which closes itself after a moment. The log must show
+# starts the default and each mode, which closes itself after a moment. The log must show
 # each window mapped. Modelled on tam-atom's tests/headless.sh.
 #
 #   tests/headless.sh TAM_MATH TAM_PANE
@@ -22,7 +22,8 @@ trap cleanup EXIT
 
 cat >"$dir/run.sh" <<RUN
 #!/bin/sh
-HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --simple --exit-after 700 2>"$dir/err" &&
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --exit-after 700 2>"$dir/err" &&
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --simple --exit-after 700 2>>"$dir/err" &&
 HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --scientific --exit-after 700 2>>"$dir/err" &&
 HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --graph --exit-after 900 2>>"$dir/err"
 echo \$? > "$dir/status"
@@ -43,10 +44,10 @@ wait "$pid"
 
 fail=0
 maps=$(grep -c 'window mapped:.*tam-math' "$dir/log" 2>/dev/null)
-if [ "${maps:-0}" -ge 3 ]; then
-	echo "headless: three tam-math windows mapped: ok"
+if [ "${maps:-0}" -ge 4 ]; then
+	echo "headless: four tam-math windows mapped: ok"
 else
-	echo "headless: tam-math windows mapped: ${maps:-0} of 3: FAILED"
+	echo "headless: tam-math windows mapped: ${maps:-0} of 4: FAILED"
 	fail=1
 fi
 if [ "$(cat "$dir/status" 2>/dev/null)" = 0 ]; then

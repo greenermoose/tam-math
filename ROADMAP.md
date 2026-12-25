@@ -34,6 +34,8 @@ modes in one C17 program on libtam and tam-atom.
   engine is a later phase.
 - 2026-11-30, Fred: the first session delivers all three modes, plus the
   tam-atom input additions they need (tam-atom 0.4.13 and 0.4.14).
+- 2026-12-24, Fred: the window has a header with the version and a
+  close X in the top right, and starts in simple mode (0.1.4).
 
 ## Phases and milestones
 

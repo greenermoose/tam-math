@@ -355,6 +355,39 @@ static void test_guidance(void)
 	CHECK(!app.overlay);
 }
 
+static bool close_missed;
+
+static bool click_close(void *data)
+{
+	(void)data;
+	struct atom_rect r = atom_geometry(app.close_button);
+	atom__test_pointer(win, r.x + r.w / 2.0, r.y + r.h / 2.0);
+	atom__test_button_n(win, ATOM_POINTER_LEFT, true);
+	atom__test_button_n(win, ATOM_POINTER_LEFT, false);
+	return false;
+}
+
+/* Ends the loop when the click did not, so a failure cannot hang. */
+static bool close_deadline(void *data)
+{
+	(void)data;
+	close_missed = true;
+	atom_quit(0);
+	return false;
+}
+
+/* The header's X is in the top right corner and quits. */
+static void test_close(void)
+{
+	atom_win_render(win);
+	struct atom_rect r = atom_geometry(app.close_button);
+	CHECK(r.w > 0 && r.x + r.w > 960 - 32 && r.y < 32);
+	atom_loop_timer(atom_main_loop(), 0, click_close, NULL);
+	atom_loop_timer(atom_main_loop(), 2000, close_deadline, NULL);
+	CHECK(atom_run() == 0);
+	CHECK(!close_missed);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc > 1)
@@ -374,6 +407,7 @@ int main(int argc, char **argv)
 	test_scientific();
 	test_graph();
 	test_guidance();
+	test_close();
 	app_free(&app);
 	atom_shutdown();
 	printf("test_ui: %d checks, %d failed\n", checks, failures);

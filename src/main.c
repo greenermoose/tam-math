@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* tam-math: a calculator with simple, scientific and graphing modes.
  *
- *   tam-math                    open the window (scientific mode)
- *   tam-math --simple           ... in simple mode (also --graph)
+ *   tam-math                    open the window (simple mode)
+ *   tam-math --scientific       ... in scientific mode (also --graph)
  *   tam-math -e EXPR [EXPR ...] print each result and exit
  *   tam-math --graph --formula TEXT ... [--view 1d|2d|3d]
  *                               start with these formulas (or lines)
@@ -125,7 +125,7 @@ static bool quit_timer(void *data)
 int main(int argc, char **argv)
 {
 	long exit_after = -1;
-	enum mode mode = MODE_SCIENTIFIC;
+	enum mode mode = MODE_SIMPLE;
 	const char *shot = NULL, *view = NULL;
 	const char *formulas[16];
 	int nformulas = 0, w = 900, h = 640;

@@ -1,0 +1,28 @@
+W6 WINDOW HEADER AND SIMPLE MODE AT START
+
+Date: 2026-12-24
+AI harness: Claude Code 2.1.358
+AI model: claude-sonnet-5-6
+
+GUIDANCE
+
+  Fred: "for tam-math, give the window a header that shows the version and
+  a close X in the top right. Also, start in simple mode."
+
+DONE
+
+  - 0.1.4: a header row with the version and an X that quits as Ctrl+Q
+    does. The version left the status line.
+  - With no mode flag the window opens in simple mode.
+  - make test, make sanitize and make headless pass. Screenshots of the
+    three modes checked. Built against the installed libtam and tam-atom
+    (ATOM_DIR and LIBTAM_DIR pointed away), because the tam-atom checkout
+    held unfinished edits.
+
+FAILED
+
+  Nothing.
+
+HANDOFF
+
+  Fred tries the header and the X on tam-pane.

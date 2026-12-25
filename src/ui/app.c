@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The window: mode tabs, the angle unit, the page of each mode, the
+/* The window: a header with the version and a close X, mode tabs, the angle unit, the page of each mode, the
  * keys guide (Ctrl+G), the palette (Ctrl+E) and a status line. All
  * keys pass through app_key first, so keypad keys type digits whatever
  * the Num Lock state and the standard Ctrl keys keep one meaning. */
@@ -404,6 +404,12 @@ static void on_close_guide(atom_widget *w, void *data)
 	app_overlay_close(data);
 }
 
+static void on_quit(atom_widget *w, void *data)
+{
+	(void)w;
+	app_run(data, ACT_QUIT);
+}
+
 static void on_help(atom_widget *w, void *data)
 {
 	(void)w;
@@ -477,6 +483,14 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 
 	atom_widget *col = atom_box_add(win, ATOM_VERTICAL);
 	atom_expand(col, 1, 1);
+	atom_widget *header = atom_box_add(col, ATOM_HORIZONTAL);
+	atom_widget *ver = atom_label_add(header, a->version);
+	atom_style(ver, "status");
+	atom_expand(ver, 1, 0);
+	a->close_button = atom_button_add(header, "×");
+	atom_style(a->close_button, "tool");
+	atom_tooltip_set(a->close_button, "Quit (Ctrl+Q)");
+	atom_on(a->close_button, ATOM_CLICKED, on_quit, a);
 	atom_widget *bar = atom_box_add(col, ATOM_HORIZONTAL);
 	static const char *const labels[] = { "Simple", "Scientific", "Graph" };
 	static const char *const tips[] = { "Alt+1", "Alt+2", "Alt+3" };
@@ -522,8 +536,6 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	a->status = atom_label_add(foot, "");
 	atom_style(a->status, "status");
 	atom_expand(a->status, 1, 0);
-	atom_widget *ver = atom_label_add(foot, a->version);
-	atom_style(ver, "status");
 
 	atom_win_key_filter_set(win, app_key, a);
 	app_set_mode(a, mode);
