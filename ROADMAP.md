@@ -3,10 +3,12 @@
 tam-math is the Tamlinux calculator: simple, scientific and graphing
 modes in one C17 program on libtam and tam-atom.
 
-- **Current version:** 0.1.3 (`dev`)
+- **Current version:** 0.1.5 (`dev`)
 - **Progress:** PH01 to PH06 are implemented in 0.1.0 and wait for Fred
   to try them. 0.1.1 rebuilt against tam-atom 0.4.15; 0.1.2 polishes
-  the keys guide and the 3D axis labels (W2). PH07 and PH08 are planned.
+  the keys guide and the 3D axis labels (W2). 0.1.4 and 0.1.5 add a
+  header with a close button, open in simple mode and close with Escape
+  (W6). PH07 and PH08 are planned.
 - **Versioning:** 0.1.0 delivers the first six phases together. From
   here, each feature bumps the minor number and each fix the patch
   number; the phase a milestone belongs to is in its row below.
