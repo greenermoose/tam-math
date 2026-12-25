@@ -2,7 +2,7 @@ TAM-MATH - A CALCULATOR FOR TAMLINUX
 
 tam-math is a calculator with three modes, all in one window. It opens in
 simple mode. A header shows the version, with an X in the top right that
-closes the window.
+closes the window, as Escape does.
 
   Simple       one line, one answer, twenty keys. Nothing else.
   Scientific   type a whole expression; the answer shows as you type.
@@ -77,7 +77,8 @@ KEYS AND MOUSE
   Ctrl+G shows them all. The main ones:
 
   Enter, keypad Enter   calculate
-  Escape                close a guide, otherwise clear the line
+  Escape                close a guide, otherwise close the window
+  Ctrl+K                clear the line
   Ctrl+C                copy the selection, or the result
   Ctrl+Z / Ctrl+Y       undo and redo in the line
   Ctrl+E                every action and function by name

@@ -36,6 +36,8 @@ modes in one C17 program on libtam and tam-atom.
   tam-atom input additions they need (tam-atom 0.4.13 and 0.4.14).
 - 2026-12-24, Fred: the window has a header with the version and a
   close X in the top right, and starts in simple mode (0.1.4).
+- 2026-12-24, Fred: the header's name is right-aligned, with a v before
+  the version, and Escape closes the window (0.1.5).
 
 ## Phases and milestones
 

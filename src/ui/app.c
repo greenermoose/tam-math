@@ -337,6 +337,10 @@ bool app_key(atom_widget *win, uint32_t code, unsigned mods,
 		return true;
 	}
 	enum action act = keys_lookup(code, mods);
+	/* The Escape key closes the window; a guide or palette goes first.
+	 * The C keys still clear the line through ACT_CANCEL. */
+	if (code == ATOM_KEY_ESC && act == ACT_CANCEL && !a->overlay)
+		act = ACT_QUIT;
 	if (act != ACT_NONE) {
 		if (pressed)
 			app_run(a, act);
@@ -486,10 +490,11 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	atom_widget *header = atom_box_add(col, ATOM_HORIZONTAL);
 	atom_widget *ver = atom_label_add(header, a->version);
 	atom_style(ver, "status");
+	atom_align(ver, ATOM_END, ATOM_CENTER);
 	atom_expand(ver, 1, 0);
 	a->close_button = atom_button_add(header, "×");
 	atom_style(a->close_button, "tool");
-	atom_tooltip_set(a->close_button, "Quit (Ctrl+Q)");
+	atom_tooltip_set(a->close_button, "Quit (Escape or Ctrl+Q)");
 	atom_on(a->close_button, ATOM_CLICKED, on_quit, a);
 	atom_widget *bar = atom_box_add(col, ATOM_HORIZONTAL);
 	static const char *const labels[] = { "Simple", "Scientific", "Graph" };

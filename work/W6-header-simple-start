@@ -9,6 +9,9 @@ GUIDANCE
   Fred: "for tam-math, give the window a header that shows the version and
   a close X in the top right. Also, start in simple mode."
 
+  Fred, after trying the plan's result: "right align the name, tam-math
+  and add a v before the version number" and "make Esc close the window."
+
 DONE
 
   - 0.1.4: a header row with the version and an X that quits as Ctrl+Q
@@ -18,6 +21,8 @@ DONE
     three modes checked. Built against the installed libtam and tam-atom
     (ATOM_DIR and LIBTAM_DIR pointed away), because the tam-atom checkout
     held unfinished edits.
+  - 0.1.5: name right-aligned beside the X, shown as v0.1.5. Escape
+    closes a guide or palette first, otherwise the window.
 
 FAILED
 

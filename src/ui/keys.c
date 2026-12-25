@@ -16,7 +16,7 @@ static const struct action_info actions[] = {
 	{ ACT_MODE_SCIENTIFIC, "mode-scientific", "Alt+2", "Scientific calculator" },
 	{ ACT_MODE_GRAPH, "mode-graph", "Alt+3", "Graphing calculator" },
 	{ ACT_EVALUATE, "evaluate", "Enter", "Calculate (also = and keypad Enter)" },
-	{ ACT_CANCEL, "cancel-mode", "Escape", "Close a guide or palette, otherwise clear the line" },
+	{ ACT_CANCEL, "cancel-mode", "Escape", "Close a guide or palette, otherwise close the window" },
 	{ ACT_CLEAR_ENTRY, "kill-line", "Ctrl+K", "Clear the line" },
 	{ ACT_CLEAR_HISTORY, "clear-screen", "Ctrl+L", "Clear the history" },
 	{ ACT_COPY, "copy", "Ctrl+C", "Copy the selection, or the result when nothing is selected" },

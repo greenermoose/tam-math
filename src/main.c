@@ -99,7 +99,7 @@ static int screenshot(const char *path, int w, int h, unsigned scale,
 		return 1;
 	}
 	static struct app a;
-	snprintf(a.version, sizeof a.version, "tam-math %s", TAM_MATH_VERSION);
+	snprintf(a.version, sizeof a.version, "tam-math v%s", TAM_MATH_VERSION);
 	if (app_build(&a, win, mode, false) != 0) {
 		fprintf(stderr, "tam-math: cannot build the window\n");
 		return 1;
@@ -186,7 +186,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	static struct app a;
-	snprintf(a.version, sizeof a.version, "tam-math %s", TAM_MATH_VERSION);
+	snprintf(a.version, sizeof a.version, "tam-math v%s", TAM_MATH_VERSION);
 	if (app_build(&a, win, mode, true) != 0) {
 		fprintf(stderr, "tam-math: cannot build the window\n");
 		atom_shutdown();

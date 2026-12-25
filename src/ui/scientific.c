@@ -84,7 +84,7 @@ static const struct key pad[5][4] = {
 	  { "−", "-", NULL, 0 } },
 	{ { "1", "1", NULL, 0 }, { "2", "2", NULL, 0 }, { "3", "3", NULL, 0 },
 	  { "+", "+", NULL, 0 } },
-	{ { "0", "0", NULL, 0 }, { ".", ".", NULL, 0 }, { "C", NULL, "clear the line (Escape)", ACT_CANCEL },
+	{ { "0", "0", NULL, 0 }, { ".", ".", NULL, 0 }, { "C", NULL, "clear the line (Ctrl+K)", ACT_CANCEL },
 	  { "=", NULL, "calculate (Enter)", ACT_EVALUATE } },
 };
 

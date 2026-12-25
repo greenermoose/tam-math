@@ -7,6 +7,9 @@ Updated: 2026-12-24, with W6
 
 STATE
 
+  0.1.5 on dev (W6): header name right-aligned with a v; Escape closes
+  the window.
+
   0.1.4 on dev (W6): a header with the version and a close X; opens in
   simple mode.
 
@@ -33,7 +36,7 @@ NEXT
 
 WAITING FOR FRED
 
-  Try 0.1.4: it opens in simple mode, and the header's X closes it.
+  Try 0.1.5: it opens in simple mode; the header's X and Escape close it.
 
   Try 0.1.2 on tam-pane: keypad with Num Lock on and off; 3D turn,
   pan and zoom with the mouse and wheel; Ctrl+C and Ctrl+V with other

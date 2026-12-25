@@ -168,7 +168,7 @@ static void test_scientific(void)
 	CHECK(app.ctx.memory == 84);
 	app_run(&app, ACT_MEMORY_CLEAR);
 	CHECK(app.ctx.memory == 0);
-	/* Escape clears the line; Ctrl+G shows the guide and Escape closes it. */
+	/* Cancel (the C key) clears the line; Ctrl+G shows the guide and Escape closes it. */
 	app_run(&app, ACT_CANCEL);
 	CHECK(atom_entry_text_get(scientific_entry(s))[0] == '\0');
 	chord(ATOM_KEY_LEFTCTRL, ATOM_KEY_G);
@@ -357,6 +357,13 @@ static void test_guidance(void)
 
 static bool close_missed;
 
+static bool press_escape(void *data)
+{
+	(void)data;
+	tap(ATOM_KEY_ESC);
+	return false;
+}
+
 static bool click_close(void *data)
 {
 	(void)data;
@@ -376,13 +383,17 @@ static bool close_deadline(void *data)
 	return false;
 }
 
-/* The header's X is in the top right corner and quits. */
+/* The header's X is in the top right corner; it and Escape both quit. */
 static void test_close(void)
 {
 	atom_win_render(win);
 	struct atom_rect r = atom_geometry(app.close_button);
 	CHECK(r.w > 0 && r.x + r.w > 960 - 32 && r.y < 32);
 	atom_loop_timer(atom_main_loop(), 0, click_close, NULL);
+	atom_loop_timer(atom_main_loop(), 2000, close_deadline, NULL);
+	CHECK(atom_run() == 0);
+	CHECK(!close_missed);
+	atom_loop_timer(atom_main_loop(), 0, press_escape, NULL);
 	atom_loop_timer(atom_main_loop(), 2000, close_deadline, NULL);
 	CHECK(atom_run() == 0);
 	CHECK(!close_missed);

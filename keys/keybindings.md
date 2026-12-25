@@ -25,7 +25,7 @@ in the window, and Ctrl+E runs any action by name.
 | `Ctrl+N` | `new` | Start a new formula (graph) |
 | `Enter`, keypad `Enter` | `evaluate` | Calculate; in graph mode, go to the next formula |
 | `=` | `evaluate` | In simple mode; elsewhere it types `=` for definitions |
-| `Escape` | `cancel-mode` | Close the guide or palette, otherwise clear the line |
+| `Escape` | `cancel-mode` | Close the guide or palette, otherwise close the window |
 | `Alt+1`, `Alt+2`, `Alt+3` | `mode-simple`, `mode-scientific`, `mode-graph` | Switch modes |
 | `Alt+A` | `angle-unit` | Radians, degrees, grads |
 | `Up`, `Down` | `history-prev`, `history-next` | In the scientific line |
