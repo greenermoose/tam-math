@@ -3,7 +3,7 @@
 tam-math is the Tamlinux calculator: simple, scientific and graphing
 modes in one C17 program on libtam and tam-atom.
 
-- **Current version:** 0.1.5 (`dev`)
+- **Current version:** 0.1.6 (`dev`)
 - **Progress:** PH01 to PH06 are implemented in 0.1.0 and wait for Fred
   to try them. 0.1.1 rebuilt against tam-atom 0.4.15; 0.1.2 polishes
   the keys guide and the 3D axis labels (W2). 0.1.4 and 0.1.5 add a
