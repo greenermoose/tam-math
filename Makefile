@@ -3,7 +3,7 @@ BINDIR ?= $(PREFIX)/bin
 APPDIR ?= $(PREFIX)/share/applications
 BUILD ?= build
 VERSION := $(shell cat VERSION)
-LUA ?= lua
+LUA ?= lua5.5
 TIMING ?= 1
 export TIMING
 
