@@ -485,17 +485,19 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	tm_ctx_init(&a->ctx);
 	history_init(&a->history, persist);
 
-	atom_widget *col = atom_box_add(win, ATOM_VERTICAL);
+	atom_style(win, "flush");
+	atom_widget *all = atom_box_add(win, ATOM_VERTICAL);
+	atom_box_padding_set(all, 0);
+	atom_box_spacing_set(all, 0);
+	atom_expand(all, 1, 1);
+	atom_widget *header = atom_win_header_add(all, "tam-math", a->version);
+	if (header == NULL)
+		return -1;
+	a->close_button = atom_win_header_close_get(header);
+	atom_on(win, ATOM_CLOSE, on_quit, a);
+	atom_widget *col = atom_box_add(all, ATOM_VERTICAL);
+	atom_box_padding_set(col, 10);
 	atom_expand(col, 1, 1);
-	atom_widget *header = atom_box_add(col, ATOM_HORIZONTAL);
-	atom_widget *ver = atom_label_add(header, a->version);
-	atom_style(ver, "status");
-	atom_align(ver, ATOM_END, ATOM_CENTER);
-	atom_expand(ver, 1, 0);
-	a->close_button = atom_button_add(header, "×");
-	atom_style(a->close_button, "tool");
-	atom_tooltip_set(a->close_button, "Quit (Escape or Ctrl+Q)");
-	atom_on(a->close_button, ATOM_CLICKED, on_quit, a);
 	atom_widget *bar = atom_box_add(col, ATOM_HORIZONTAL);
 	static const char *const labels[] = { "Simple", "Scientific", "Graph" };
 	static const char *const tips[] = { "Alt+1", "Alt+2", "Alt+3" };

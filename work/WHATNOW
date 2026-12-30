@@ -3,9 +3,12 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2026-12-24, with W6
+Updated: 2026-12-30, with W7
 
 STATE
+
+  0.1.7 on dev (W7): the window starts with the standard header (name,
+  version, close X) from tam-atom 0.6.35, which it now needs.
 
   0.1.5 on dev (W6): header name right-aligned with a v; Escape closes
   the window.
