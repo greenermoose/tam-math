@@ -168,14 +168,15 @@ static void test_scientific(void)
 	CHECK(app.ctx.memory == 84);
 	app_run(&app, ACT_MEMORY_CLEAR);
 	CHECK(app.ctx.memory == 0);
-	/* Cancel (the C key) clears the line; Ctrl+G shows the guide and Escape closes it. */
+	/* Cancel (the C key) clears the line; Ctrl+G shows the Guide and Escape closes it. */
 	app_run(&app, ACT_CANCEL);
 	CHECK(atom_entry_text_get(scientific_entry(s))[0] == '\0');
 	chord(ATOM_KEY_LEFTCTRL, ATOM_KEY_G);
-	CHECK(app.overlay);
 	save("guidance");
+	/* It takes the keys: digits do not reach the calculator. */
+	tap(ATOM_KEY_KP2);
 	tap(ATOM_KEY_ESC);
-	CHECK(!app.overlay);
+	CHECK(atom_entry_text_get(scientific_entry(s))[0] == '\0');
 	/* Ctrl+E opens the palette. */
 	chord(ATOM_KEY_LEFTCTRL, ATOM_KEY_E);
 	CHECK(app.overlay && app.palette_shown);
@@ -340,21 +341,6 @@ static void test_graph(void)
 	CHECK(e != NULL && strcmp(atom_entry_text_get(e), "2") == 0);
 }
 
-static void test_guidance(void)
-{
-	app_run(&app, ACT_GUIDANCE);
-	CHECK(app.overlay && !app.palette_shown);
-	atom_win_render(win);
-	struct atom_rect r = atom_geometry(app.guidance);
-	CHECK(r.w > 500 && r.h > 200);
-	/* Scroll to the bottom so the wrapped footer note is visible. */
-	atom__test_pointer(win, r.x + r.w / 2.0, r.y + r.h / 2.0);
-	atom__test_axis(win, 0, 2000, 24000);
-	save("guidance-bottom");
-	app_overlay_close(&app);
-	CHECK(!app.overlay);
-}
-
 static bool close_missed;
 
 static bool press_escape(void *data)
@@ -417,7 +403,6 @@ int main(int argc, char **argv)
 	test_simple();
 	test_scientific();
 	test_graph();
-	test_guidance();
 	test_close();
 	app_free(&app);
 	atom_shutdown();

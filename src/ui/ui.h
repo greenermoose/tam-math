@@ -123,12 +123,12 @@ struct app {
 	atom_widget *memory_label;
 	atom_widget *status;
 	atom_widget *close_button; /* the header's X */
-	atom_widget *guidance, *palette_page;
+	atom_widget *palette_page;
 	struct simple *simple;
 	struct scientific *scientific;
 	struct graph *graph;
 	struct palette *palette;
-	bool overlay;          /* guidance or palette is showing */
+	bool overlay;          /* the palette is showing */
 	bool palette_shown;
 	char version[32];
 };

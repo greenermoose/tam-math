@@ -150,7 +150,6 @@ void app_overlay_close(struct app *a)
 		return;
 	a->overlay = false;
 	a->palette_shown = false;
-	atom_visible_set(a->guidance, false);
 	atom_visible_set(a->palette_page, false);
 	show_page(a);
 	focus_mode(a);
@@ -162,7 +161,6 @@ void app_set_mode(struct app *a, enum mode mode)
 		return;
 	a->overlay = false;
 	a->palette_shown = false;
-	atom_visible_set(a->guidance, false);
 	atom_visible_set(a->palette_page, false);
 	a->mode = mode;
 	show_page(a);
@@ -202,15 +200,43 @@ static const char *copy_text(struct app *a)
 	}
 }
 
-static void toggle_guidance(struct app *a)
+/* The shared Guide, with the mouse gestures and line-editing keys that are
+ * not actions. Opening it again closes it. */
+static void show_guide(void *data)
 {
-	bool showing = a->overlay;
+	struct app *a = data;
+	static const struct { const char *keys, *what; } extra[] = {
+		{ "Keypad", "Digits and + - * / type whether Num Lock is on or off" },
+		{ "* and /", "Typed as × and ÷" },
+		{ "Ctrl+Z / Ctrl+Y", "Undo and redo in the line" },
+		{ "Ctrl+X / Ctrl+V", "Cut and paste" },
+		{ "Ctrl+A", "Select the whole line" },
+		{ "Tab", "Move between the line, the keys and the graph" },
+		{ "Drag (2D)", "Pan the graph" },
+		{ "Drag (3D)", "Rotate the view" },
+		{ "Right-drag (3D)", "Pan the view (middle-drag and Shift+drag pan too)" },
+		{ "Wheel", "Zoom around the pointer" },
+		{ "Arrows", "With the graph focused: pan in 2D, rotate in 3D; Shift+arrows pan in 3D" },
+	};
+	static tam_tui_action_t rows[64];
+	size_t count, n = 0;
+	const struct action_info *acts = keys_actions(&count);
+	for (size_t i = 0; i < count && n < 64; i++)
+		if (acts[i].keys[0] != '\0')
+			rows[n++] = (tam_tui_action_t){ acts[i].name, acts[i].summary,
+				{ acts[i].keys }, 0 };
+	for (size_t i = 0; i < sizeof extra / sizeof extra[0] && n < 64; i++)
+		rows[n++] = (tam_tui_action_t){ extra[i].keys, extra[i].what,
+			{ extra[i].keys }, 0 };
 	app_overlay_close(a);
-	if (showing)
-		return;
-	a->overlay = true;
-	show_page(a);
-	atom_visible_set(a->guidance, true);
+	static const char *const context[] = { "Simple calculator",
+		"Scientific calculator", "Graphing calculator" };
+	atom_guide_open(a->win, &(tam_guide_t){
+		.program = "tam-math", .version = a->version,
+		.context = context[a->mode],
+		.intro = "Type a calculation and press Enter. Ctrl+E finds any "
+			"action or function by name. Meta keys belong to the desktop.",
+		.extra = rows, .count = n });
 }
 
 void app_run(struct app *a, enum action act)
@@ -223,13 +249,12 @@ void app_run(struct app *a, enum action act)
 		atom_quit(0);
 		return;
 	case ACT_GUIDANCE:
-		toggle_guidance(a);
+		show_guide(a);
 		return;
 	case ACT_EXECUTE:
 	case ACT_FIND:
 		a->overlay = true;
 		show_page(a);
-		atom_visible_set(a->guidance, false);
 		atom_visible_set(a->palette_page, true);
 		a->palette_shown = true;
 		palette_open(a->palette, act == ACT_FIND);
@@ -337,7 +362,7 @@ bool app_key(atom_widget *win, uint32_t code, unsigned mods,
 		return true;
 	}
 	enum action act = keys_lookup(code, mods);
-	/* The Escape key closes the window; a guide or palette goes first.
+	/* The Escape key closes the window; the palette goes first.
 	 * The C keys still clear the line through ACT_CANCEL. */
 	if (code == ATOM_KEY_ESC && act == ACT_CANCEL && !a->overlay)
 		act = ACT_QUIT;
@@ -402,12 +427,6 @@ static void on_angle(atom_widget *w, void *data)
 	app_run(data, ACT_ANGLE);
 }
 
-static void on_close_guide(atom_widget *w, void *data)
-{
-	(void)w;
-	app_overlay_close(data);
-}
-
 static void on_quit(atom_widget *w, void *data)
 {
 	(void)w;
@@ -418,64 +437,6 @@ static void on_help(atom_widget *w, void *data)
 {
 	(void)w;
 	app_run(data, ACT_GUIDANCE);
-}
-
-static void guide_row(atom_widget *table, size_t row, const char *keys,
-	const char *what)
-{
-	atom_widget *k = atom_label_add(atom_table_cell_add(table, 0, row, 1, 1), keys);
-	atom_style(k, "keycap");
-	atom_align(k, ATOM_START, ATOM_CENTER);
-	atom_label_add(atom_table_cell_add(table, 1, row, 1, 1), what);
-}
-
-static void build_guidance(struct app *a, atom_widget *parent)
-{
-	a->guidance = atom_box_add(parent, ATOM_VERTICAL);
-	atom_expand(a->guidance, 1, 1);
-	atom_widget *head = atom_box_add(a->guidance, ATOM_HORIZONTAL);
-	atom_widget *title = atom_label_add(head, "Keys and mouse");
-	atom_style(title, "title");
-	atom_expand(title, 1, 0);
-	atom_widget *close = atom_button_add(head, "Close (Escape)");
-	atom_style(close, "tool");
-	atom_on(close, ATOM_CLICKED, on_close_guide, a);
-	atom_widget *scroll = atom_scroller_add(a->guidance);
-	atom_expand(scroll, 1, 1);
-	atom_widget *col = atom_box_add(scroll, ATOM_VERTICAL);
-	size_t count;
-	const struct action_info *acts = keys_actions(&count);
-	static const struct { const char *keys, *what; } extra[] = {
-		{ "Keypad", "Digits and + - * / type whether Num Lock is on or off" },
-		{ "* and /", "Typed as × and ÷" },
-		{ "Ctrl+Z / Ctrl+Y", "Undo and redo in the line" },
-		{ "Ctrl+X / Ctrl+V", "Cut and paste" },
-		{ "Ctrl+A", "Select the whole line" },
-		{ "Tab", "Move between the line, the keys and the graph" },
-		{ "Drag (2D)", "Pan the graph" },
-		{ "Drag (3D)", "Rotate the view" },
-		{ "Right-drag (3D)", "Pan the view (middle-drag and Shift+drag pan too)" },
-		{ "Wheel", "Zoom around the pointer" },
-		{ "Arrows", "With the graph focused: pan in 2D, rotate in 3D; Shift+arrows pan in 3D" },
-	};
-	size_t rows = 0;
-	for (size_t i = 0; i < count; i++)
-		if (acts[i].keys[0] != '\0')
-			rows++;
-	atom_widget *table = atom_table_add(col, 2, rows + sizeof extra / sizeof extra[0]);
-	atom_table_column_expand_set(table, 1, 1);
-	size_t row = 0;
-	for (size_t i = 0; i < count; i++)
-		if (acts[i].keys[0] != '\0')
-			guide_row(table, row++, acts[i].keys, acts[i].summary);
-	for (size_t i = 0; i < sizeof extra / sizeof extra[0]; i++)
-		guide_row(table, row++, extra[i].keys, extra[i].what);
-	atom_widget *note = atom_label_add(col,
-		"Ctrl+E lists every action and function by name. Meta keys belong "
-		"to the desktop and are never used here.");
-	atom_label_wrap_set(note, true);
-	atom_style(note, "muted");
-	atom_visible_set(a->guidance, false);
 }
 
 int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
@@ -516,9 +477,9 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	atom_style(a->angle_button, "tool");
 	atom_tooltip_set(a->angle_button, "Angle unit: radians, degrees or grads (Alt+A)");
 	atom_on(a->angle_button, ATOM_CLICKED, on_angle, a);
-	atom_widget *help = atom_button_add(bar, "Keys");
+	atom_widget *help = atom_button_add(bar, "Guide");
 	atom_style(help, "tool");
-	atom_tooltip_set(help, "Keys and mouse (Ctrl+G)");
+	atom_tooltip_set(help, "Guide (Ctrl+G)");
 	atom_on(help, ATOM_CLICKED, on_help, a);
 
 	atom_widget *stack = atom_box_add(col, ATOM_VERTICAL);
@@ -530,7 +491,6 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	a->simple = simple_build(a, a->pages[MODE_SIMPLE]);
 	a->scientific = scientific_build(a, a->pages[MODE_SCIENTIFIC]);
 	a->graph = graph_build(a, a->pages[MODE_GRAPH]);
-	build_guidance(a, stack);
 	a->palette_page = atom_box_add(stack, ATOM_VERTICAL);
 	atom_expand(a->palette_page, 1, 1);
 	a->palette = palette_build(a, a->palette_page);
@@ -545,6 +505,7 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	atom_expand(a->status, 1, 0);
 
 	atom_win_key_filter_set(win, app_key, a);
+	atom_guide_bind(win, show_guide, a);
 	app_set_mode(a, mode);
 	return 0;
 }

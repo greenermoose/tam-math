@@ -7,6 +7,8 @@ Updated: 2026-12-30, with W7
 
 STATE
 
+  0.1.8 on dev (W8): The shared Guide replaces the keys and mouse page.
+
   0.1.7 on dev (W7): the window starts with the standard header (name,
   version, close X) from tam-atom 0.6.35, which it now needs.
 

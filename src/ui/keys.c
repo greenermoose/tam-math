@@ -9,14 +9,14 @@
 
 static const struct action_info actions[] = {
 	{ ACT_QUIT, "quit", "Ctrl+Q", "Quit tam-math" },
-	{ ACT_GUIDANCE, "guidance", "Ctrl+G", "Show or hide the keys and mouse guide" },
+	{ ACT_GUIDANCE, "guidance", "Ctrl+G", "Guide" },
 	{ ACT_EXECUTE, "execute", "Ctrl+E", "Run any action or insert any function by name" },
 	{ ACT_FIND, "find", "Ctrl+F", "Find an earlier calculation" },
 	{ ACT_MODE_SIMPLE, "mode-simple", "Alt+1", "Simple calculator" },
 	{ ACT_MODE_SCIENTIFIC, "mode-scientific", "Alt+2", "Scientific calculator" },
 	{ ACT_MODE_GRAPH, "mode-graph", "Alt+3", "Graphing calculator" },
 	{ ACT_EVALUATE, "evaluate", "Enter", "Calculate (also = and keypad Enter)" },
-	{ ACT_CANCEL, "cancel-mode", "Escape", "Close a guide or palette, otherwise close the window" },
+	{ ACT_CANCEL, "cancel-mode", "Escape", "Close the palette, otherwise close the window" },
 	{ ACT_CLEAR_ENTRY, "kill-line", "Ctrl+K", "Clear the line" },
 	{ ACT_CLEAR_HISTORY, "clear-screen", "Ctrl+L", "Clear the history" },
 	{ ACT_COPY, "copy", "Ctrl+C", "Copy the selection, or the result when nothing is selected" },
