@@ -1,42 +1,44 @@
 TAM-MATH - A CALCULATOR FOR TAMLINUX
 
-tam-math is a calculator with three modes, all in one window. It opens in
-simple mode. A header shows the version, with an X in the top right that
-closes the window, as Escape does.
+tam-math is a calculator with three modes, all from one command. On the
+desktop it opens a window (unless `--tui` is passed); in `tam-balm`, over
+SSH, or on the kernel console it opens a terminal interface (`libtam-tui`)
+for Simple and Scientific modes.
 
   Simple       one line, one answer, twenty keys. Nothing else.
   Scientific   type a whole expression; the answer shows as you type.
                Results go on a paper tape you can click to recall.
-               Labelled keys for every group of functions, each key
-               doing one thing, each inverse beside its function.
-  Graph        a list of formulas beside the graph. The view follows
-               what you type: a number line (1D), the plane (2D), or a
-               3D view you turn, pan and zoom with the mouse.
+               Labelled keys for every group of functions (window) and
+               quick function/memory buttons (terminal).
+  Graph        a list of formulas beside the graph (window only). The view
+               follows what you type: a number line (1D), the plane (2D),
+               or a 3D view you turn, pan and zoom with the mouse.
 
-It is written in C17 and needs only libtam and tam-atom (with the C
-library and libm under them). It runs as an ordinary window under
-tam-pane, and follows the Tamlinux keybinding standard. Keypad digits
-and operators type whether Num Lock is on or off.
+It is written in C17 and needs only libtam (`libtam`, `libtam-tui`,
+`libtam-actions`, `libtam-keymap`) and tam-atom (with the C library and
+libm under them). It follows the Tamlinux keybinding standard (`tam-idol`
+1.18.0). Keypad digits and operators type whether Num Lock is on or off.
 
 Numbers are long double: about 18 significant digits are kept and 15
 are shown. Our own arbitrary-precision engine is a later phase
 (plans/P07-bignum-engine.md).
 
-Follows the tam-idol 1.8.1 standard.
+Follows the tam-idol 1.18.0 standard.
 
 
 BUILD AND TRY
 
-  Needs a C17 compiler, Make, libtam 0.64.0 or later and tam-atom
-  0.6.40 or later. The Makefile reads them from LIBTAM_PREFIX and
-  ATOM_PREFIX (both default to ~/.local), never from a checkout
-  beside this one.
+  Needs a C17 compiler, Make, libtam 0.64.1 or later (with libtam-tui)
+  and tam-atom 0.6.40 or later. The Makefile reads them from
+  LIBTAM_PREFIX and ATOM_PREFIX (both default to ~/.local), never from a
+  checkout beside this one.
 
     make
-    make test          engine, window and command-line tests
+    make test          engine, window, TUI, PTY and command-line tests
     make sanitize      the same under ASan and UBSan
     make headless      real windows on a headless tam-pane
     build/tam-math
+    build/tam-math --tui
     build/tam-math --simple
     build/tam-math --graph --formula 'z = sin(x) cos(y)'
     build/tam-math -e '2+3*4' 'a = 3' 'a^2'
@@ -106,14 +108,18 @@ FILES IT KEEPS
 
 WHERE THINGS ARE
 
-  src/main.c          command line, -e, --screenshot, the window
+  src/main.c          command line, -e, --binds, --screenshot, tam_ui_choose
+  src/calc.{h,c}      shared calculation, formatting, and editing helpers
+  src/binds.{h,c}     shared terminal actions, user key files, live reload
+  src/tui.{h,c}       terminal interface on libtam-tui
   src/engine/         parser, evaluator, functions, formatting; no
                       toolkit code (include/tmath.h is its interface)
   src/ui/             the window: app.c (tabs, keys, guide), keys.c
                       (the action map), simple.c, scientific.c,
                       palette.c, history.c, graph.c, formula.c,
                       plot*.c, view2d.c, mathdisplay.c
-  tests/              test_engine.c, test_ui.c, cli.sh, headless.sh
+  tests/              test_engine.c, test_ui.c, test_tui.c, test_pty.c,
+                      cli.sh, headless.sh
   keys/               this program's keys, linked to the standard
   arch/               how it is built: overview, engine, rendering,
                       dependencies

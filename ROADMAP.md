@@ -1,14 +1,18 @@
 # tam-math roadmap
 
 tam-math is the Tamlinux calculator: simple, scientific and graphing
-modes in one C17 program on libtam and tam-atom.
+modes in one C17 program on libtam and tam-atom, running as a window on
+the desktop or as text in the terminal.
 
-- **Current version:** 0.1.7 (`dev`)
-- **Progress:** PH01 to PH06 are implemented in 0.1.0 and wait for Fred
-  to try them. 0.1.1 rebuilt against tam-atom 0.4.15; 0.1.2 polishes
-  the keys guide and the 3D axis labels (W2). 0.1.4 and 0.1.5 add a
-  header with a close button, open in simple mode and close with Escape
-  (W6). PH07 and PH08 are planned.
+- **Current version:** 0.2.0 (`dev`)
+- **Progress:** PH01 to PH06 are implemented in 0.1.0. 0.1.1 rebuilt against
+  tam-atom 0.4.15; 0.1.2 polishes the keys guide and the 3D axis labels (W2).
+  0.1.4 and 0.1.5 add a header with a close button, open in simple mode and
+  close with Escape (W6). 0.1.7 uses the standard header (W7). 0.1.8 uses
+  the shared Guide (W8). 0.1.9 builds strictly from the given library
+  prefixes (W9). 0.2.0 adds the shared `libtam-tui` terminal mode for
+  Simple and Scientific calculation and `tam_ui_choose` selection (PH09,
+  W10). PH07 and PH08 are planned.
 - **Versioning:** 0.1.0 delivers the first six phases together. From
   here, each feature bumps the minor number and each fix the patch
   number; the phase a milestone belongs to is in its row below.
@@ -23,8 +27,9 @@ modes in one C17 program on libtam and tam-atom.
 | PH04 | 0.1.0 | Scientific mode, palette, keys guide | [P04-scientific-mode.md](plans/P04-scientific-mode.md) | Implemented |
 | PH05 | 0.1.0 | Graphing in 1D and 2D | [P05-graphing-1d-2d.md](plans/P05-graphing-1d-2d.md) | Implemented |
 | PH06 | 0.1.0 | Graphing in 3D with mouse turn, pan and zoom | [P06-graphing-3d.md](plans/P06-graphing-3d.md) | Implemented |
-| PH07 | 0.2.x | Our own arbitrary-precision engine | [P07-bignum-engine.md](plans/P07-bignum-engine.md) | Planned |
-| PH08 | 0.3.x | Sliders, units and other survey ideas | [P08-later-ideas.md](plans/P08-later-ideas.md) | Planned |
+| PH09 | 0.2.0 | Terminal mode on `libtam-tui` and unified `--tui`/`--gui` launch | [P09-terminal-mode.md](plans/P09-terminal-mode.md) | Implemented (dev) |
+| PH07 | 0.3.x | Our own arbitrary-precision engine | [P07-bignum-engine.md](plans/P07-bignum-engine.md) | Planned |
+| PH08 | 0.4.x | Sliders, units and other survey ideas | [P08-later-ideas.md](plans/P08-later-ideas.md) | Planned |
 
 ## Decided
 
@@ -40,6 +45,10 @@ modes in one C17 program on libtam and tam-atom.
   close X in the top right, and starts in simple mode (0.1.4).
 - 2026-12-24, Fred: the header's name is right-aligned, with a v before
   the version, and Escape closes the window (0.1.5).
+- 2026-12-30, Fred: `tam-math` runs as text (`libtam-tui`)
+  in `tam-balm` and as a window (`tam-atom`) on the desktop from one
+  command; terminal `--graph` falls back to Scientific mode with a
+  status-line notice.
 
 ## Phases and milestones
 
@@ -79,19 +88,25 @@ modes in one C17 program on libtam and tam-atom.
 |---|---|---|
 | 0.1.0 | Shaded surfaces, 3D curves and points; mouse turn, pan and wheel zoom | Implemented |
 
-### Phase PH07: Bignum engine (0.2.x) — [P07-bignum-engine.md](plans/P07-bignum-engine.md)
+### Phase PH09: Terminal mode (0.2.0) — [P09-terminal-mode.md](plans/P09-terminal-mode.md)
 
 | Version | Milestone | Status |
 |---|---|---|
-| 0.2.0 | Decimal arbitrary precision for scientific mode | Planned |
-| 0.2.1 | Exact fractions where short | Planned |
+| 0.2.0 | Simple and Scientific modes on `libtam-tui`, shared core, `--tui`/`--gui`, user key reload | Implemented (dev) |
 
-### Phase PH08: Later ideas (0.3.x) — [P08-later-ideas.md](plans/P08-later-ideas.md)
+### Phase PH07: Bignum engine (0.3.x) — [P07-bignum-engine.md](plans/P07-bignum-engine.md)
 
 | Version | Milestone | Status |
 |---|---|---|
-| 0.3.0 | Sliders for free parameters in graph mode | Planned |
-| 0.3.1 | Units and conversions | Planned |
+| 0.3.0 | Decimal arbitrary precision for scientific mode | Planned |
+| 0.3.1 | Exact fractions where short | Planned |
+
+### Phase PH08: Later ideas (0.4.x) — [P08-later-ideas.md](plans/P08-later-ideas.md)
+
+| Version | Milestone | Status |
+|---|---|---|
+| 0.4.0 | Sliders for free parameters in graph mode | Planned |
+| 0.4.1 | Units and conversions | Planned |
 
 ## How a milestone is done
 

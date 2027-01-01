@@ -57,19 +57,8 @@ static void preview(struct simple *s)
 		show(s, "0", "result");
 		return;
 	}
-	char closed[512];
-	autoclose(text, closed, sizeof closed);
-	struct tm_error err = { 0 };
-	struct tm_expr *e = tm_parse(closed, &err);
-	if (e == NULL) {
-		show(s, "", "preview");
-		return;
-	}
-	tm_num v = tm_eval_node(e->root, &s->a->ctx, NULL, 0, &err);
-	tm_expr_free(e);
-	char num[96] = "";
-	if (err.code == TM_OK)
-		format_display(v, 10, TM_FMT_AUTO, num, sizeof num);
+	char num[96];
+	calc_simple_preview(&s->a->ctx, text, true, false, num, sizeof num);
 	show(s, num, "preview");
 }
 
@@ -89,17 +78,12 @@ static void evaluate(struct simple *s)
 	const char *text = atom_entry_text_get(s->entry);
 	if (text[0] == '\0')
 		return;
-	char closed[512];
-	autoclose(text, closed, sizeof closed);
-	struct tm_result r;
-	if (!tm_run(&s->a->ctx, closed, &r) || r.action != TM_ACT_VALUE) {
-		show(s, r.err.code != TM_OK ? r.err.msg : "Not a calculation", "error");
+	char shown[96], plain[96], err_msg[128];
+	if (!calc_simple_eval(&s->a->ctx, &s->a->history, text, true, false,
+	    shown, sizeof shown, plain, sizeof plain, err_msg, sizeof err_msg)) {
+		show(s, err_msg, "error");
 		return;
 	}
-	char shown[96], plain[96];
-	format_display(r.value, 10, TM_FMT_AUTO, shown, sizeof shown);
-	format_plain(r.value, 10, TM_FMT_AUTO, plain, sizeof plain);
-	history_add(&s->a->history, closed, plain, r.value, false);
 	show(s, shown, "result");
 	set_entry(s, plain);
 	snprintf(s->copy, sizeof s->copy, "%s", plain);
@@ -118,53 +102,18 @@ static void backspace(struct simple *s)
 {
 	char buf[512];
 	snprintf(buf, sizeof buf, "%s", atom_entry_text_get(s->entry));
-	size_t n = strlen(buf);
-	if (n == 0)
+	if (buf[0] == '\0')
 		return;
-	/* Back over one whole UTF-8 character. */
-	do
-		n--;
-	while (n > 0 && ((unsigned char)buf[n] & 0xc0) == 0x80);
-	buf[n] = '\0';
+	calc_backspace(buf);
 	atom_entry_text_set(s->entry, buf);
 }
 
-/* ± changes the sign of the number at the end: 5-3 becomes 5-(-3). */
 static void toggle_sign(struct simple *s)
 {
 	char buf[512];
 	snprintf(buf, sizeof buf, "%s", atom_entry_text_get(s->entry));
-	size_t n = strlen(buf);
-	if (n == 0)
-		return;
-	if (n >= 3 && buf[n - 1] == ')') {
-		/* Undo an earlier (-…). */
-		size_t open = n - 1;
-		while (open > 0 && buf[open] != '(')
-			open--;
-		if (buf[open] == '(' && buf[open + 1] == '-') {
-			memmove(buf + open, buf + open + 2, n - open - 2);
-			buf[n - 3] = '\0';
-			atom_entry_text_set(s->entry, buf);
-			return;
-		}
-	}
-	size_t start = n;
-	while (start > 0 && ((buf[start - 1] >= '0' && buf[start - 1] <= '9') ||
-	    buf[start - 1] == '.'))
-		start--;
-	if (start == n)
-		return;
-	if (start == 0 || n + 4 >= sizeof buf) {
-		char out[520];
-		snprintf(out, sizeof out, "(-%s)", buf + start);
-		if (start == 0)
-			atom_entry_text_set(s->entry, out);
-		return;
-	}
-	char out[520];
-	snprintf(out, sizeof out, "%.*s(-%s)", (int)start, buf, buf + start);
-	atom_entry_text_set(s->entry, out);
+	if (calc_toggle_sign(buf, sizeof buf))
+		atom_entry_text_set(s->entry, buf);
 }
 
 void simple_insert(struct simple *s, const char *text)

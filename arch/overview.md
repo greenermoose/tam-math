@@ -1,20 +1,29 @@
 # Overview
 
-tam-math is one program in two layers.
+tam-math is one program in three layers:
 
 - **The engine** (`src/engine/`, interface `include/tmath.h`) turns text
   into a tree, evaluates trees in `long double`, and formats numbers. It
   has no toolkit code. [engine.md](engine.md) has the details.
-- **The window** (`src/ui/`, internal headers `ui.h` and `plot.h`) is
-  built on tam-atom widgets: a row of mode tabs, one page per mode, a
-  keys guide and a command palette laid over the pages, and a status
-  line.
+- **The shared calculator core** (`src/calc.{h,c}`, `src/ui/history.c`)
+  holds Simple and Scientific evaluation, previews, `autoclose`,
+  `calc_with_ans`, `calc_toggle_sign`, formatting, and paper-tape
+  persistence with no toolkit code.
+- **Two front ends** chosen at startup by `tam_ui_choose`:
+  - **The terminal interface** (`src/tui.{h,c}`, `src/binds.{h,c}`) on
+    `libtam-tui` for Simple and Scientific modes (`tam-balm`, SSH,
+    kernel console, or `--tui`).
+  - **The window** (`src/ui/`, internal headers `ui.h` and `plot.h`) on
+    `tam-atom` for Simple, Scientific, and Graph modes.
 
 ## Modules
 
 | File | Job |
 |---|---|
-| `src/main.c` | Arguments, `-e`, `--screenshot`, the window and main loop |
+| `src/main.c` | Arguments, `-e`, `--binds`, `--screenshot`, `tam_ui_choose`, startup |
+| `src/calc.{h,c}` | Shared Simple/Scientific evaluation, formatting, sign toggle, constants |
+| `src/binds.{h,c}` | Shared `tam_tui_actions_t`, user key files, live reload, `--binds` |
+| `src/tui.{h,c}` | Terminal front end on `libtam-tui` (Simple + Scientific) |
 | `ui/app.c` | Tabs, angle unit, memory, pages, guide, the key filter `app_key`, `app_run` |
 | `ui/keys.c` | The action table: names, keys, summaries; keypad text by key code |
 | `ui/simple.c` | Simple mode |

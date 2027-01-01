@@ -7,9 +7,7 @@
 
 #include <atom/atom.h>
 
-#include "tmath.h"
-
-enum mode { MODE_SIMPLE, MODE_SCIENTIFIC, MODE_GRAPH, MODE_COUNT };
+#include "calc.h"
 
 /* Every action has a lowercase hyphenated name (keys/keybindings.md),
  * which the command palette (Ctrl+E) lists. */
@@ -45,26 +43,7 @@ const char *keys_keypad_text(uint32_t code);
  * / by × and ÷, or NULL to leave the key to the entry. */
 const char *keys_typed_text(const char *keysym, unsigned mods);
 
-/* History of the scientific mode: expression and result per line,
- * kept in $XDG_STATE_HOME/tam-math/history. */
-#define HISTORY_MAX 500
-struct history_item {
-	char *expr;
-	char *result;   /* as shown, or the error message */
-	tm_num value;
-	bool error;
-};
-struct history {
-	struct history_item items[HISTORY_MAX];
-	size_t count;
-	char path[512];
-	bool persist;
-};
-void history_init(struct history *h, bool persist);
-void history_free(struct history *h);
-void history_add(struct history *h, const char *expr, const char *result,
-	tm_num value, bool error);
-void history_clear(struct history *h);
+/* History declarations live in calc.h. */
 
 struct app;
 
@@ -147,12 +126,6 @@ void app_memory_changed(struct app *a);
 bool app_key(atom_widget *win, uint32_t code, unsigned mods,
 	const char *keysym, bool pressed, void *data);
 
-/* Format a result for display (digit groups) or for copying (plain). */
-void format_display(tm_num v, unsigned base, enum tm_format fmt, char *out,
-	size_t size);
-void format_plain(tm_num v, unsigned base, enum tm_format fmt, char *out,
-	size_t size);
-/* Close unclosed brackets, as desk calculators do: "sin(30" works. */
-void autoclose(const char *in, char *out, size_t size);
+/* Shared formatting/autoclose helpers live in calc.h. */
 
 #endif

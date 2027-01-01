@@ -3,9 +3,16 @@ WHATNOW
 What tam-math is doing now and what comes next. Read this first;
 revise it at the end of every session (work/README-work).
 
-Updated: 2027-01-01, with W9
+Updated: 2027-01-01, with W10
 
 STATE
+
+  0.2.0 on dev (W10, NB50): terminal mode on libtam-tui for Simple and
+  Scientific calculation from the same `tam-math` command (`tam_ui_choose`,
+  `--tui`, `--gui`), sharing `src/calc.{h,c}` and `src/ui/history.c` with
+  the graphical window; `--graph` in TUI falls back to Scientific mode
+  with `"Graph mode requires a window"`. Needs libtam 0.64.1 with
+  libtam-tui.
 
   0.1.9 on dev (W9): the build uses LIBTAM_PREFIX and
   ATOM_PREFIX (default ~/.local), never the checkouts beside this one.
@@ -55,9 +62,9 @@ WAITING FOR FRED
 
 WATCH OUT
 
-  - The Makefile prefers ../tam-atom/build/libatom.a over ~/.local;
-    rebuild tam-atom after pulling it.
-  - Change src/ui/keys.c and keys/keybindings.md together.
+  - Makefile uses LIBTAM_PREFIX and ATOM_PREFIX (default ~/.local);
+    rebuild/install libtam or tam-atom before testing changes to them here.
+  - Change src/ui/keys.c, src/binds.c, and keys/keybindings.md together.
   - Graph mode has its own tm_ctx, rebuilt on every edit; call
     plot3d_forget whenever formulas change or the mesh cache goes stale.
   - tests/test_ui.c drives tam-atom's test hooks (atom__test_*); a

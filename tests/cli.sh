@@ -40,6 +40,30 @@ if "$bin" --no-such-flag >/dev/null 2>&1; then
 	echo "FAIL: an unknown flag must exit non-zero"
 fi
 
+# --binds prints terminal action bindings cleanly.
+checks=$((checks + 1))
+if ! "$bin" --binds | grep -q "Ctrl+G	guidance"; then
+	fails=$((fails + 1))
+	echo "FAIL: --binds must list guidance on Ctrl+G"
+fi
+
+# Redirected stdin/stdout evaluates plain expressions without opening a window.
+checks=$((checks + 1))
+got_pipe=$(printf '2+3*4\na = 5\na^2\n' | WAYLAND_DISPLAY=broken DISPLAY=broken "$bin")
+if [ "$got_pipe" != "14
+a = 5
+25" ]; then
+	fails=$((fails + 1))
+	printf 'FAIL: piped stdin evaluation\n  got: %s\n' "$got_pipe"
+fi
+
+# --tui without a terminal exits non-zero cleanly without opening a window.
+checks=$((checks + 1))
+if "$bin" --tui </dev/null >/dev/null 2>&1; then
+	fails=$((fails + 1))
+	echo "FAIL: --tui without a terminal must fail cleanly"
+fi
+
 # With no mode flag the window opens in simple mode.
 shots=$(mktemp -d) || exit 1
 checks=$((checks + 1))

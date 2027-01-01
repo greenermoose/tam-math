@@ -33,20 +33,25 @@ LIBTAM_PREFIX ?= $(HOME)/.local
 ATOM_PREFIX ?= $(HOME)/.local
 LIBTAM_LIB ?= $(LIBTAM_PREFIX)/lib/libtam.a
 ATOM_LIB ?= $(ATOM_PREFIX)/lib/libatom.a
+LIBTAM_TUI_LIB ?= $(dir $(LIBTAM_LIB))libtam-tui.a
+LIBTAM_ACTIONS_LIB ?= $(dir $(LIBTAM_LIB))libtam-actions.a
 # Ta matches Compose sequences with libtam-keymap, beside libtam.a.
 LIBTAM_KEYMAP_LIB ?= $(dir $(LIBTAM_LIB))libtam-keymap.a
 LIBTAM_INCLUDE ?= $(LIBTAM_PREFIX)/include
 ATOM_INCLUDE ?= $(ATOM_PREFIX)/include
 
-CPPFLAGS += -D_XOPEN_SOURCE=700 -Iinclude -Isrc -I$(ATOM_INCLUDE) -I$(LIBTAM_INCLUDE)
+CPPFLAGS += -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -Iinclude -Isrc -I$(ATOM_INCLUDE) -I$(LIBTAM_INCLUDE)
 CFLAGS ?= -O2 -g
 override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Wshadow -Wvla
-LDLIBS += $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB) -lm
+TUI_LIBS = $(LIBTAM_TUI_LIB) $(LIBTAM_ACTIONS_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
+LDLIBS += $(ATOM_LIB) $(TUI_LIBS) -lm
 
 ENGINE = lex parse eval func vars format
+CORE = calc binds tui
 UI = app keys simple scientific graph formula plot view2d plot1d plot2d \
      plot3d mathdisplay palette history
 ENGINE_OBJ = $(addprefix $(BUILD)/engine/,$(addsuffix .o,$(ENGINE)))
+CORE_OBJ = $(addprefix $(BUILD)/,$(addsuffix .o,$(CORE)))
 UI_OBJ = $(addprefix $(BUILD)/ui/,$(addsuffix .o,$(UI)))
 
 all:
@@ -55,8 +60,8 @@ all:
 _all:
 	@$(RUN_STAGE) "Build tam-math" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math
 
-$(BUILD)/tam-math: $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
-	$(CC) $(LDFLAGS) -o $@ $(BUILD)/main.o $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
+$(BUILD)/tam-math: $(BUILD)/main.o $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(TUI_LIBS)
+	$(CC) $(LDFLAGS) -o $@ $(BUILD)/main.o $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
 
 $(BUILD)/%.o: src/%.c
 	@mkdir -p $(@D)
@@ -68,17 +73,26 @@ $(BUILD)/main.o: VERSION
 $(BUILD)/test-engine: tests/test_engine.c $(ENGINE_OBJ) $(LIBTAM_LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(ENGINE_OBJ) $(LIBTAM_LIB) -lm
 
-$(BUILD)/test-ui: tests/test_ui.c $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(LIBTAM_KEYMAP_LIB) $(LIBTAM_LIB)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
+$(BUILD)/test-ui: tests/test_ui.c $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(TUI_LIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
+
+$(BUILD)/test-tui: tests/test_tui.c $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(ATOM_LIB) $(TUI_LIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJ) $(UI_OBJ) $(ENGINE_OBJ) $(LDLIBS)
+
+$(BUILD)/test-pty: tests/test_pty.c
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< -lutil
 
 test:
 	+@$(RUN_SESSION) "tam-math: test" $(MAKE) --no-print-directory _test
 
 _test:
-	@$(RUN_STAGE) "Build tam-math and test binaries" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui
+	@$(RUN_STAGE) "Build tam-math and test binaries" $(MAKE) $(PAR) --no-print-directory $(BUILD)/tam-math $(BUILD)/test-engine $(BUILD)/test-ui $(BUILD)/test-tui $(BUILD)/test-pty
 	@$(RUN_STAGE) "Engine unit tests" $(BUILD)/test-engine
 	@mkdir -p $(BUILD)/renders
 	@$(RUN_STAGE) "UI unit tests" $(BUILD)/test-ui $(BUILD)/renders
+	@$(RUN_STAGE) "TUI unit tests" $(BUILD)/test-tui
+	@$(RUN_STAGE) "PTY tests" $(BUILD)/test-pty $(BUILD)/tam-math
 	@$(RUN_STAGE) "CLI tests" sh tests/cli.sh $(BUILD)/tam-math $(VERSION)
 
 # A real window on a headless tam-pane; skipped without a tam-pane build.
@@ -119,4 +133,4 @@ _clean:
 
 .PHONY: all _all test _test headless _headless sanitize _sanitize install _install uninstall _uninstall clean _clean
 
--include $(ENGINE_OBJ:.o=.d) $(UI_OBJ:.o=.d) $(BUILD)/main.d
+-include $(ENGINE_OBJ:.o=.d) $(CORE_OBJ:.o=.d) $(UI_OBJ:.o=.d) $(BUILD)/main.d

@@ -69,35 +69,7 @@ static void extend_theme(void)
 		atom_theme_set(&theme);
 }
 
-/* Formatting shared by the modes. */
-
-void format_display(tm_num v, unsigned base, enum tm_format fmt, char *out,
-	size_t size)
-{
-	tm_format_num(v, 15, base, fmt, true, out, size);
-}
-
-void format_plain(tm_num v, unsigned base, enum tm_format fmt, char *out,
-	size_t size)
-{
-	tm_format_num(v, 15, base, fmt, false, out, size);
-}
-
-void autoclose(const char *in, char *out, size_t size)
-{
-	int open = 0;
-	for (const char *p = in; *p != '\0'; p++) {
-		if (*p == '(')
-			open++;
-		else if (*p == ')' && open > 0)
-			open--;
-	}
-	snprintf(out, size, "%s", in);
-	size_t n = strlen(out);
-	while (open-- > 0 && n + 1 < size)
-		out[n++] = ')';
-	out[n] = '\0';
-}
+/* Formatting and autoclose live in calc.c. */
 
 void app_status(struct app *a, const char *fmt, ...)
 {
@@ -110,10 +82,7 @@ void app_status(struct app *a, const char *fmt, ...)
 		atom_label_text_set(a->status, buf);
 }
 
-static const char *angle_name(enum tm_angle a)
-{
-	return a == TM_DEG ? "DEG" : a == TM_GRAD ? "GRAD" : "RAD";
-}
+/* angle_name now uses calc_angle_name from calc.h. */
 
 void app_memory_changed(struct app *a)
 {
@@ -278,11 +247,10 @@ void app_run(struct app *a, enum action act)
 		return;
 	case ACT_ANGLE:
 		a->ctx.angle = (a->ctx.angle + 1) % 3;
-		atom_button_text_set(a->angle_button, angle_name(a->ctx.angle));
+		atom_button_text_set(a->angle_button, calc_angle_name(a->ctx.angle));
 		scientific_angle_changed(a->scientific);
 		graph_angle_changed(a->graph);
-		app_status(a, "Angles in %s", a->ctx.angle == TM_DEG ? "degrees" :
-			a->ctx.angle == TM_GRAD ? "grads" : "radians");
+		app_status(a, "Angles in %s", calc_angle_full(a->ctx.angle));
 		return;
 	case ACT_COPY: {
 		const char *text = copy_text(a);
@@ -473,7 +441,7 @@ int app_build(struct app *a, atom_widget *win, enum mode mode, bool persist)
 	atom_style(a->memory_label, "badge");
 	atom_align(a->memory_label, ATOM_END, ATOM_CENTER);
 	atom_visible_set(a->memory_label, false);
-	a->angle_button = atom_button_add(bar, angle_name(a->ctx.angle));
+	a->angle_button = atom_button_add(bar, calc_angle_name(a->ctx.angle));
 	atom_style(a->angle_button, "tool");
 	atom_tooltip_set(a->angle_button, "Angle unit: radians, degrees or grads (Alt+A)");
 	atom_on(a->angle_button, ATOM_CLICKED, on_angle, a);

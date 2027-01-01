@@ -32,19 +32,7 @@ struct palette {
 	bool selecting;
 };
 
-static const struct { const char *name, *what; } constants[] = {
-	{ "π", "pi, 3.14159…" }, { "e", "Euler's number, 2.71828…" },
-	{ "φ", "golden ratio, 1.61803…" }, { "τ", "tau, 2π" },
-	{ "ans", "the last answer" },
-	{ "299792458", "speed of light in m/s" },
-	{ "9.80665", "standard gravity in m/s²" },
-	{ "6.02214076e23", "Avogadro constant in 1/mol" },
-	{ "1.380649e-23", "Boltzmann constant in J/K" },
-	{ "6.62607015e-34", "Planck constant in J s" },
-	{ "1.602176634e-19", "elementary charge in C" },
-	{ "6.6743e-11", "gravitational constant in m³/(kg s²)" },
-	{ "8.314462618", "molar gas constant in J/(mol K)" },
-};
+/* Constants table lives in calc.c. */
 
 static bool contains(const char *hay, const char *needle)
 {
@@ -124,10 +112,11 @@ static void collect(struct palette *p)
 		snprintf(label, sizeof label, "%s — %s", fns[i].signature, fns[i].summary);
 		add(p, ITEM_FUNCTION, ACT_NONE, insert, label);
 	}
-	for (size_t i = 0; i < sizeof constants / sizeof constants[0]; i++) {
-		snprintf(label, sizeof label, "%s — %s", constants[i].name,
-			constants[i].what);
-		add(p, ITEM_CONSTANT, ACT_NONE, constants[i].name, label);
+	const struct calc_constant *consts = calc_constants(&n);
+	for (size_t i = 0; i < n; i++) {
+		snprintf(label, sizeof label, "%s — %s", consts[i].name,
+			consts[i].what);
+		add(p, ITEM_CONSTANT, ACT_NONE, consts[i].name, label);
 	}
 }
 

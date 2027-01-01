@@ -94,65 +94,11 @@ static void set_preview(struct scientific *s, const char *text, const char *styl
 	atom_style(s->preview, style);
 }
 
-/* An expression that starts with an operator continues from ans. */
-static void with_ans(const char *text, char *out, size_t size)
-{
-	const char *p = text;
-	while (*p == ' ')
-		p++;
-	static const char *const ops[] = { "+", "*", "/", "^", "×", "÷", "²", "³",
-		"!", "%", "mod " };
-	for (size_t i = 0; i < sizeof ops / sizeof ops[0]; i++) {
-		if (strncmp(p, ops[i], strlen(ops[i])) == 0) {
-			snprintf(out, size, "ans%s", p);
-			return;
-		}
-	}
-	snprintf(out, size, "%s", text);
-}
-
 static void update_preview(struct scientific *s)
 {
 	const char *text = atom_entry_text_get(s->entry);
-	if (text[0] == '\0') {
-		set_preview(s, "", "preview");
-		return;
-	}
-	char closed[1024], full[1100];
-	autoclose(text, closed, sizeof closed);
-	with_ans(closed, full, sizeof full);
-	struct tm_error err = { 0 };
-	struct tm_expr *e = tm_parse(full, &err);
-	if (e == NULL) {
-		set_preview(s, "", "preview");
-		return;
-	}
-	const struct tm_node *n = e->root;
-	char buf[128] = "";
-	struct tm_ctx *c = &s->a->ctx;
-	if (n->kind == TM_EQ && n->args[0]->kind == TM_CALL) {
-		snprintf(buf, sizeof buf, "defines %s", n->args[0]->name);
-	} else {
-		const struct tm_node *value = n;
-		if (n->kind == TM_EQ && n->args[0]->kind == TM_VAR)
-			value = n->args[1];
-		unsigned saved_base = c->show_base;
-		c->show_base = 0;
-		c->show_format = TM_FMT_AUTO;
-		tm_num v = tm_eval_node(value, c, NULL, 0, &err);
-		if (err.code == TM_OK) {
-			char num[96];
-			bool rel = value->kind >= TM_EQ && value->kind <= TM_GE;
-			if (rel)
-				snprintf(num, sizeof num, "%s", v != 0 ? "true" : "false");
-			else
-				format_display(v, c->show_base ? c->show_base : 10,
-					c->show_format, num, sizeof num);
-			snprintf(buf, sizeof buf, "= %s", num);
-		}
-		c->show_base = saved_base;
-	}
-	tm_expr_free(e);
+	char buf[128];
+	calc_scientific_preview(&s->a->ctx, text, true, false, buf, sizeof buf);
 	set_preview(s, buf, "preview");
 }
 
@@ -179,44 +125,18 @@ static void evaluate(struct scientific *s)
 	const char *text = atom_entry_text_get(s->entry);
 	if (text[0] == '\0')
 		return;
-	char closed[1024], full[1100];
-	autoclose(text, closed, sizeof closed);
-	with_ans(closed, full, sizeof full);
-	struct tm_result r;
-	if (!tm_run(&s->a->ctx, full, &r)) {
-		char msg[160];
-		snprintf(msg, sizeof msg, "%s", r.err.msg);
-		set_preview(s, msg, "error");
+	char shown[128], plain[128], err_msg[160];
+	enum tm_action act = TM_ACT_VALUE;
+	if (!calc_scientific_eval(&s->a->ctx, &s->a->history, text, true, false,
+	    shown, sizeof shown, plain, sizeof plain, &act, err_msg, sizeof err_msg)) {
+		set_preview(s, err_msg, "error");
 		return;
 	}
-	char shown[128], plain[128];
-	switch (r.action) {
-	case TM_ACT_DEFINE:
-		snprintf(shown, sizeof shown, "%s is defined", r.name);
-		snprintf(plain, sizeof plain, "%s", "");
-		break;
-	case TM_ACT_BOOL:
-		snprintf(shown, sizeof shown, "%s", r.value != 0 ? "true" : "false");
-		snprintf(plain, sizeof plain, "%s", shown);
-		break;
-	case TM_ACT_ASSIGN: {
-		char num[80];
-		format_display(r.value, 10, TM_FMT_AUTO, num, sizeof num);
-		snprintf(shown, sizeof shown, "%s = %s", r.name, num);
-		format_plain(r.value, 10, TM_FMT_AUTO, plain, sizeof plain);
-		break;
-	}
-	default:
-		format_display(r.value, r.base, r.format, shown, sizeof shown);
-		format_plain(r.value, r.base, r.format, plain, sizeof plain);
-		break;
-	}
-	history_add(&s->a->history, full, shown, r.value, false);
 	snprintf(s->copy, sizeof s->copy, "%s", plain);
 	atom_entry_text_set(s->entry, "");
 	char answer[192];
 	snprintf(answer, sizeof answer, "= %s", shown);
-	set_preview(s, r.action == TM_ACT_VALUE ? answer : shown, "answer");
+	set_preview(s, act == TM_ACT_VALUE ? answer : shown, "answer");
 	refresh_list(s);
 }
 
@@ -329,15 +249,7 @@ bool scientific_action(struct scientific *s, enum action act)
 			return false;
 		char path[512];
 		snprintf(path, sizeof path, "%s/tam-math-history.txt", home);
-		FILE *f = fopen(path, "w");
-		if (f == NULL) {
-			app_status(s->a, "Cannot write %s", path);
-			return true;
-		}
-		struct history *h = &s->a->history;
-		for (size_t i = 0; i < h->count; i++)
-			fprintf(f, "%s = %s\n", h->items[i].expr, h->items[i].result);
-		if (fclose(f) == 0)
+		if (history_save_file(&s->a->history, path) == 0)
 			app_status(s->a, "Saved the history to %s", path);
 		else
 			app_status(s->a, "Cannot write %s", path);

@@ -9,7 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "ui/ui.h"
+#include "calc.h"
 
 static void item_free(struct history_item *it)
 {
@@ -131,4 +131,18 @@ void history_clear(struct history *h)
 	history_free(h);
 	if (h->persist)
 		remove(h->path);
+}
+
+int history_save_file(const struct history *h, const char *path)
+{
+	if (h == NULL || path == NULL)
+		return -1;
+	FILE *f = fopen(path, "w");
+	if (f == NULL)
+		return -1;
+	for (size_t i = 0; i < h->count; i++)
+		fprintf(f, "%s = %s\n", h->items[i].expr, h->items[i].result);
+	if (fclose(f) != 0)
+		return -1;
+	return 0;
 }

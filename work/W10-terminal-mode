@@ -1,0 +1,46 @@
+W10 TERMINAL MODE (0.2.0)
+
+Date: 2027-01-01
+AI harness: Antigravity CLI
+AI model: Gemini Hydrogen (High)
+
+GUIDANCE
+
+  "Do the next work slice for Tamlinux 0.9" and Fred's review (2027-01-01):
+  - Proceed with tam-math terminal mode.
+  - Add Calculator (`tam-math --tui`) to `tam-balm`'s Go menu.
+  - Fall back to Scientific mode with `"Graph mode requires a window"` on
+    the status line when `--graph` runs without a window.
+
+DONE
+
+  - Extracted toolkit-free core (`src/calc.{h,c}`) and decoupled
+    `src/ui/history.c` from `<atom/atom.h>` so GUI and TUI share identical
+    Simple/Scientific evaluation, previews, `autoclose`, `calc_with_ans`,
+    `calc_toggle_sign`, formatting, and paper-tape persistence.
+  - Added `src/binds.{h,c}` on `libtam-tui` (`text_input = true` keeps
+    bare `g`/`q` typeable while `Ctrl+G`/`Ctrl+Q` work everywhere, merges
+    user key files, supports live reload and `--binds`).
+  - Added `src/tui.{h,c}` on `libtam-tui` with Simple and Scientific tabs,
+    clickable toolbar/keypad/function buttons, scrollable paper tape,
+    keyboard-only `Tab`/`Shift+Tab` focus navigation, `Ctrl+F` history
+    search, `Ctrl+E` command/function menu, `Ctrl+G` offline Guide,
+    `Ctrl+S` save, `Ctrl+C` OSC 52 copy, and `Ctrl+P` pause.
+  - Updated `src/main.c` to select GUI/TUI/plain via `tam_ui_choose`,
+    evaluate piped stdin when redirected, and fall back to Scientific
+    mode with `"Graph mode requires a window"` for `--graph` in TUI.
+  - Updated `VERSION` (0.2.0), `ROADMAP.md`, `plans/P09-terminal-mode.md`,
+    `README`, `arch/overview.md`, `arch/dependencies.md`,
+    `keys/keybindings.md`, `keys/README-keys`, and `Makefile`.
+
+CHECKED
+
+  - `make clean && make test` (`test-engine`, `test-ui`, `test-tui`,
+    `test-pty`, `tests/cli.sh`).
+  - `make sanitize` (ASan + UBSan) and `make headless` (`tam-pane`).
+  - `check-keys.lua`, `--binds`, `idol-check`, and `check-prefixes.lua`.
+
+HANDOFF
+
+  - Ready for Fred's NB71 trial in `tam-balm`, `tam-last`, and kernel
+    console. Not installed to `~/.local`.

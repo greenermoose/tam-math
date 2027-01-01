@@ -22,10 +22,10 @@ trap cleanup EXIT
 
 cat >"$dir/run.sh" <<RUN
 #!/bin/sh
-HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --exit-after 700 2>"$dir/err" &&
-HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --simple --exit-after 700 2>>"$dir/err" &&
-HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --scientific --exit-after 700 2>>"$dir/err" &&
-HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --graph --exit-after 900 2>>"$dir/err"
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --gui --exit-after 700 2>"$dir/err" &&
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --gui --simple --exit-after 700 2>>"$dir/err" &&
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --gui --scientific --exit-after 700 2>>"$dir/err" &&
+HOME="$dir" XDG_STATE_HOME="$dir/state" "$bin" --gui --graph --exit-after 900 2>>"$dir/err"
 echo \$? > "$dir/status"
 RUN
 chmod +x "$dir/run.sh"
