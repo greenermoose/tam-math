@@ -26,19 +26,17 @@ RUN_EACH     = $(if $(MAKE_TIMER),$(MAKE_TIMER) each,sh -c 'shift; for c; do sh 
 JOBS        ?= $(shell nproc)
 PAR          = $(if $(findstring jobserver,$(MAKEFLAGS)),,-j$(JOBS))
 
-# libtam and tam-atom: the sibling checkout's build when there is one,
-# otherwise the development install in ~/.local.
-LIBTAM_DIR ?= ../libtam
-ATOM_DIR ?= ../tam-atom
+# libtam and tam-atom come from these folders, never from a checkout beside
+# this one, which may hold unfinished work.
 PANE_DIR ?= ../tam-pane
 LIBTAM_PREFIX ?= $(HOME)/.local
 ATOM_PREFIX ?= $(HOME)/.local
-LIBTAM_LIB ?= $(or $(wildcard $(LIBTAM_PREFIX)/lib/libtam.a),$(LIBTAM_DIR)/build/libtam.a)
-ATOM_LIB ?= $(or $(wildcard $(ATOM_DIR)/build/libatom.a),$(ATOM_PREFIX)/lib/libatom.a)
+LIBTAM_LIB ?= $(LIBTAM_PREFIX)/lib/libtam.a
+ATOM_LIB ?= $(ATOM_PREFIX)/lib/libatom.a
 # Ta matches Compose sequences with libtam-keymap, beside libtam.a.
 LIBTAM_KEYMAP_LIB ?= $(dir $(LIBTAM_LIB))libtam-keymap.a
-LIBTAM_INCLUDE ?= $(if $(wildcard $(LIBTAM_PREFIX)/include/tam.h),$(LIBTAM_PREFIX)/include,$(LIBTAM_DIR)/include)
-ATOM_INCLUDE ?= $(if $(filter $(ATOM_DIR)/build/libatom.a,$(ATOM_LIB)),$(ATOM_DIR)/include -I$(ATOM_DIR)/build/include,$(ATOM_PREFIX)/include)
+LIBTAM_INCLUDE ?= $(LIBTAM_PREFIX)/include
+ATOM_INCLUDE ?= $(ATOM_PREFIX)/include
 
 CPPFLAGS += -D_XOPEN_SOURCE=700 -Iinclude -Isrc -I$(ATOM_INCLUDE) -I$(LIBTAM_INCLUDE)
 CFLAGS ?= -O2 -g

@@ -27,10 +27,10 @@ Follows the tam-idol 1.8.1 standard.
 
 BUILD AND TRY
 
-  Needs a C17 compiler, Make, libtam 0.20.7 or later and tam-atom
-  0.4.14 or later. The Makefile uses the sibling checkouts ../libtam
-  and ../tam-atom when they are built, otherwise the development
-  installs in ~/.local.
+  Needs a C17 compiler, Make, libtam 0.64.0 or later and tam-atom
+  0.6.40 or later. The Makefile reads them from LIBTAM_PREFIX and
+  ATOM_PREFIX (both default to ~/.local), never from a checkout
+  beside this one.
 
     make
     make test          engine, window and command-line tests
